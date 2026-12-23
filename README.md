@@ -5,6 +5,20 @@ The aggregation engine (`trustfed/engine.py`) uses the same formulas as the expe
 
 **Status: industrial-style prototype.** Production-style structure (modules, API, database, roles, audit log, tests, CI,
 container), but not a production system: SQLite, one server process, no TLS termination, no load testing.
+![TrustFed dashboard](docs/images/dashboard.png)
+
+## Measured results
+
+Digits dataset, 10 clients, 3 attackers, 40 rounds, mean of 3 seeds:
+
+| Attack | FedAvg | TrustFed |
+|---|---|---|
+| Label flip | 81.4% | 94.0% |
+| Sign flip | 8.8% | 93.6% |
+
+Honest limit: on strongly non-IID data, TrustFed behaves like FedAvg (see Known limits).
+
+![Live client network](docs/images/network.png)
 
 ## Architecture
 
