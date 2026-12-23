@@ -1,0 +1,366 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrustFed</title>
+<style>:root{--page:#eef1f7;--surf:#fff;--ink:#101b3b;--sec:#5a6480;--grid:#dde2ee;--base:#b9c1d6;--c1:#2457f5;--c2:#f2682a;--c3:#0fa38f;--chip:#eaeef7;--crit:#d6303a;--good:#0b9b4a;--vio:#6b4fd8;--hero:#101b3b;--heroink:#eef2ff;--herosec:#a8b4d8;
+--head:Bahnschrift,"Segoe UI Variable Display","Avenir Next Condensed","Avenir Next","Segoe UI",system-ui,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--page:#0b1122;--surf:#131b33;--ink:#e8ecf8;--sec:#98a3c4;--grid:#25304f;--base:#3a4770;--c1:#6b8dff;--c2:#ff8a57;--c3:#2cc4ae;--chip:#1b2544;--crit:#ff7b84;--good:#3fd07f;--vio:#9a85ff;--hero:#0e1530;--heroink:#eef2ff;--herosec:#9aa7d0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--body)}
+.w{max-width:1080px;margin:0 auto;padding:8px 16px 60px}
+h1,h2,h3{font-family:var(--head);letter-spacing:.01em}h3{font-size:17px;font-weight:600;margin:0 0 8px}.m{color:var(--sec);font-size:13px}
+/* hero */
+.hero{background:var(--hero);color:var(--heroink);padding:34px 16px 30px}
+.hero .in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600;letter-spacing:0}
+.hero p{margin:0 0 14px;color:var(--herosec);max-width:46ch}
+.hero .res{border-left:3px solid var(--c2);padding:2px 0 2px 12px;margin:16px 0 0;max-width:44ch}
+.hero .res b{font-family:var(--head);font-weight:600}.hero .bar{height:8px;border-radius:4px;margin:3px 0 6px}
+.hero .bar.a{background:var(--c2)}.hero .bar.b{background:#7da0ff}
+.hero .res small{display:block;color:var(--herosec);font-size:12px}
+.hero svg{width:100%;max-width:420px;justify-self:end;height:auto}.hero svg text{fill:var(--herosec);font-size:11px;font-family:var(--body)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hero .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--heroink)}
+/* section nav */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--surf);border-bottom:1px solid var(--grid);box-shadow:0 1px 0 rgba(16,27,59,.04)}
+nav.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{padding:12px 14px;color:var(--sec);text-decoration:none;font-family:var(--head);font-size:15px;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a:hover{color:var(--ink);border-bottom-color:var(--base)}nav.tabs a.sec{--t:var(--vio)}nav.tabs a:focus-visible{outline:2px solid var(--c1);outline-offset:-2px}
+/* panels: the top rule says which part of the system a panel belongs to */
+.c{background:var(--surf);border:1px solid var(--grid);border-top:3px solid var(--base);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 2px rgba(16,27,59,.04)}
+#live,#ph,#rec,#atc,#cmp,#det .c{border-top-color:var(--c1)}#sec,#lg{border-top-color:var(--vio)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+input,select{max-width:100%}input,button,select{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--grid);border-radius:9px;padding:7px 11px;transition:border-color .12s,background .12s}
+input:focus,select:focus{outline:2px solid var(--c1);outline-offset:1px;border-color:var(--c1)}button:focus-visible,a:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--c1)}button:disabled{opacity:.55;cursor:wait}
+button.go{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:600}button.go:hover:not(:disabled){filter:brightness(1.08)}
+#sec button.go,#lg button.go{background:var(--vio);border-color:var(--vio)}
+table{border-collapse:collapse;width:100%;font-size:13px}th{font-family:var(--head);font-weight:600;color:var(--sec);font-size:13px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--grid)}tbody tr:hover td,tr.row:hover td{background:var(--chip)}tr.sel{background:var(--chip)}tr.row{cursor:pointer}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--sec);font-size:11px}.err{color:var(--crit)}
+.pill{border:1px solid var(--grid);border-radius:99px;padding:2px 11px;font-size:12px;background:var(--chip)}
+/* number tiles (live cards, security overview) */
+#cards>div,#sec_cards>div{background:var(--chip)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important}
+#cards b,#sec_cards b{font-family:var(--head);font-size:20px;font-weight:600}
+#sec_al pre{font:13px/1.45 var(--body)!important}
+details summary{cursor:pointer;color:var(--sec)}
+pre{border-radius:10px}
+.onlyprint{display:none}
+@media (max-width:760px){.hero .in{grid-template-columns:1fr}.hero svg{justify-self:center;max-width:320px}.c{padding:14px}}
+@media print{.noprint,#live,#ph,button,.hero,nav.tabs{display:none!important}.onlyprint{display:block}body{background:#fff}.c{break-inside:avoid;box-shadow:none}}
+.lg span{margin-right:12px;font-size:13px}.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body><header class="hero noprint"><div class="in"><div>
+<h1>TrustFed</h1>
+<p>Federated learning where every client earns its weight. Clients that behave like the honest majority count more; clients that look like attackers count less.</p>
+<div class="res"><b>Label-flip attack, 3 of 10 clients, Digits</b>
+<div style="margin-top:8px"><b>FedAvg 81.4%</b></div><div class="bar a" style="width:81.4%"></div>
+<div><b>TrustFed 94.0%</b></div><div class="bar b" style="width:94%"></div>
+<small>Measured, mean of 3 seeds. Run it yourself under Attacks.</small></div>
+<div class="pills"><span class="pill" id="hsrv">server: checking</span><span class="pill" id="hwho">not signed in</span></div>
+</div><svg viewBox="0 0 340 260" role="img" aria-label="Ten clients send updates to one server. Three attacking clients are linked with thin dashed lines because their trust is low."><line x1="170" y1="34" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="245" y1="52" x2="170" y2="130" stroke="#ff8a57" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><line x1="292" y1="100" x2="170" y2="130" stroke="#ff8a57" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><line x1="292" y1="160" x2="170" y2="130" stroke="#ff8a57" stroke-width="1" stroke-dasharray="4 5" opacity=".8"/><line x1="245" y1="208" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="170" y1="226" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="95" y1="208" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="48" y1="160" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="48" y1="100" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><line x1="95" y1="52" x2="170" y2="130" stroke="#7da0ff" stroke-width="3" opacity=".9"/><circle cx="170" cy="34" r="11" fill="#4a78ff"/><circle cx="245" cy="52" r="9" fill="#f2682a"/><circle cx="292" cy="100" r="9" fill="#f2682a"/><circle cx="292" cy="160" r="9" fill="#f2682a"/><circle cx="245" cy="208" r="11" fill="#4a78ff"/><circle cx="170" cy="226" r="11" fill="#4a78ff"/><circle cx="95" cy="208" r="11" fill="#4a78ff"/><circle cx="48" cy="160" r="11" fill="#4a78ff"/><circle cx="48" cy="100" r="11" fill="#4a78ff"/><circle cx="95" cy="52" r="11" fill="#4a78ff"/><circle cx="170" cy="130" r="26" fill="#eef2ff"/><circle cx="170" cy="130" r="26" fill="none" stroke="#7da0ff" stroke-width="2" opacity=".5"/><text x="170" y="134" text-anchor="middle" style="fill:#101b3b;font-size:11px;font-weight:700">server</text><text x="12" y="248">blue: trusted, thick link</text><text x="190" y="248" style="fill:#ff8a57">orange: low trust, thin link</text></svg></div></header>
+<nav class="tabs noprint" aria-label="Sections"><div class="in"><a href="#conn">Sign in</a><a href="#live">Live demo</a><a href="#ph">Phone app</a><a href="#rec">Method</a><a href="#rsc">Research</a><a href="#atc">Attacks</a><a class="sec" href="#sec">Security</a><a href="#exps">Experiments</a></div></nav>
+<div class="w">
+<div class="c noprint" id="conn"><p class="m" style="margin:0 0 8px">Sign in with an account below, or enter an admin or viewer API key here (kept only for this browser tab).</p><input id="key" type="password" placeholder="API key" size="36" autocomplete="off"> <button class="go" id="go">Connect</button> <span id="st" class="m"></span></div>
+<div class="c noprint" id="lg"><h3>Account login (users, organisations)</h3><p class="m">Or use the API key above. Register creates a pending account; an admin must approve it.</p>
+<input id="lg_email" placeholder="email" size="24" autocomplete="username"> <input id="lg_pw" type="password" placeholder="password (10+ chars, letters+digits)" size="26" autocomplete="current-password"> <input id="lg_org" placeholder="organisation (for Register)" size="22">
+<button class="go" id="lg_login">Login</button> <button id="lg_reg">Register</button> <button id="lg_out" style="display:none">Logout</button>
+<div id="lg_mfa" style="display:none;margin-top:6px"><input id="lg_code" placeholder="6-digit code" size="10" inputmode="numeric"> <button id="lg_code_go">Verify</button></div><p class="m" id="lg_st"></p>
+<details><summary class="m">Two-factor (OTP) for my account</summary><button id="mfa_setup">Authenticator app: get secret</button> <input id="mfa_code" placeholder="code" size="8"> <button id="mfa_on">Enable</button> <button id="mfa_email">Use email OTP</button> <a href="/face"><button type="button">Set up face factor (experimental)</button></a><p class="m" id="mfa_out" style="word-break:break-all"></p></details></div>
+<div class="c" id="live"><h3>Live demo (near-real-time)</h3>
+<p class="m">FedAvg and TrustFed learn side by side on the same simulated clients (scikit-learn digits, small softmax model), one round every second. Start it, wait a few clean rounds, then press <b>Attack ON</b>: the attacker clients start flipping their labels. Admin key needed to control it.</p>
+<div><label class="m">Dataset <select id="lds"><option value="digits">Digits</option><option value="breast-cancer">Breast Cancer (healthcare)</option></select></label> <label class="m">Attack type <select id="latk"><option value="label_flip">Label flipping</option><option value="sign_flip">Sign flipping (-3x)</option><option value="noise">Random noise</option><option value="boost">Boosted (10x)</option><option value="free_rider">Free rider</option></select></label> <label class="m">Privacy <select id="ldp"><option value="">no privacy noise</option><option value="0">clip only (C=1, no noise)</option><option value="0.03">clip + noise 0.03</option><option value="0.1">clip + noise 0.1</option><option value="0.3">clip + noise 0.3</option><option value="1">clip + noise 1.0</option></select></label> <label class="m">Offline clients <select id="ldrop"><option value="0">none</option><option value="0.2">about 20% each round</option><option value="0.3">about 30% each round</option></select></label> <label class="m"><input type="checkbox" id="lrec"> Trust recovery</label><br><button class="go" id="lstart">Start</button> <button id="lon">Attack ON</button> <button id="loff">Attack OFF</button> <button id="lstop">Stop</button>
+<span id="lst" class="pill">idle</span> <span id="lerr" class="err m"></span></div>
+<div id="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px"></div>
+<h3 style="margin-top:14px">Live client network</h3><p class="m" id="lnetm">Each dot is a client. Size and link thickness follow its aggregation weight, orange means flagged, a hollow dot means offline this round.</p><div id="lnet" style="max-width:520px;margin:0 auto"></div>
+<div class="g" style="margin-top:10px">
+<div><h3>1. FedAvg vs TrustFed accuracy</h3><div class="lg"><span><i class="sw" style="background:var(--c2)"></i>FedAvg</span><span><i class="sw" style="background:var(--c1)"></i>TrustFed</span><span class="m">shaded = attack ON</span></div><div id="lc1"></div></div>
+<div><h3>2. Client trust score (TrustFed, now)</h3><div class="m" id="lbadtxt"></div><div id="lc2"></div></div>
+<div><h3>3. Aggregation weight per client (TrustFed)</h3><div class="m">dashed line = equal share (1 / clients)</div><div id="lc3"></div></div>
+<div><h3>4. Malicious client detection</h3><div class="m">row = client, column = round, orange = flagged suspicious. A marks the simulated attackers (known only because this is a simulation).</div><div id="lc4"></div><p class="m" id="ldet"></p><p class="m" id="ldm"></p></div>
+<div><h3>5. Training performance: update size</h3><div class="lg"><span><i class="sw" style="background:var(--c2)"></i>attackers (mean)</span><span><i class="sw" style="background:var(--c1)"></i>honest (mean)</span></div><div id="lc5"></div></div>
+<div><h3>Trust history per client</h3><div class="lg"><span><i class="sw" style="background:var(--c2)"></i>attacker clients</span><span><i class="sw" style="background:var(--c1)"></i>honest clients</span></div><div id="lc6"></div></div>
+</div>
+<h3 style="margin-top:12px">Clients</h3><div style="overflow-x:auto"><table id="lct"></table></div>
+<h3 style="margin-top:12px">Security alerts</h3><div id="lal" class="m" style="max-height:150px;overflow-y:auto"></div>
+<p class="m" id="lpriv"></p><p class="m" id="lsum"></p><p class="m" id="lev"></p></div>
+<div class="c" id="ph"><h3>Phone / client app</h3>
+<p class="m">Create an experiment that real devices can join. Each client gets its own key and link; open the link on a phone (same Wi-Fi) and press Start training. The other clients can be played by bots (<code>scripts/phone_bots.py</code>). The server aggregates by itself as soon as every client has sent its update. Optional: set <b>Min clients</b> to allow partial participation (if some clients are offline, the server aggregates the available ones after the wait time). Admin key needed.</p>
+<div><label class="m">Clients <input id="phn" type="number" min="3" max="20" value="6" style="width:70px"></label>
+<label class="m">Method <select id="phm"><option value="trustfed">TrustFed</option><option value="fedavg">FedAvg</option></select></label>
+<label class="m">Dataset <select id="phds"><option value="digits">Digits</option><option value="breast-cancer">Breast Cancer (healthcare)</option></select></label> <label class="m">Data <select id="phdm"><option value="server">from the server (demo shard)</option><option value="local">each client's own CSV file</option></select></label> <label class="m">Privacy <select id="phdp"><option value="">no privacy noise</option><option value="0">clip only (C=1, no noise)</option><option value="0.03">clip + noise 0.03</option><option value="0.1">clip + noise 0.1</option><option value="0.3">clip + noise 0.3</option><option value="1">clip + noise 1.0</option></select></label> <label class="m">Min clients <input id="phmin" type="number" min="3" max="20" placeholder="all" style="width:70px"></label> <label class="m">Wait (s) <input id="phto" type="number" min="1" max="600" value="20" style="width:70px"></label> <label class="m"><input type="checkbox" id="phrec"> Trust recovery</label> <button class="go" id="phgo">Create phone experiment</button> <span id="pherr" class="err m"></span></div>
+<div style="margin-top:8px"><label class="m">Address the phones use <input id="pha" size="30" placeholder="http://192.168.x.x:8090"></label></div>
+<div id="phout"></div></div>
+<div class="c noprint" id="rsc"><h3>Research results: IID vs non-IID, FedAvg vs TrustFed</h3><p class="m">Trains FedAvg and TrustFed on four setups (IID or non-IID data, with or without a label-flipping attack) on the Digits dataset, 3 seeds each. It takes about 20 to 60 seconds. Accuracy, precision, recall and F1 are all measured on a held-out test split. Simulation only.</p>
+<div><label class="m">Attackers (of 10) <input id="rsbad" type="number" min="1" max="4" value="3" style="width:60px"></label> <label class="m">Classes per client in non-IID <input id="rscpc" type="number" min="1" max="9" value="3" style="width:60px"></label> <button class="go" id="rsgo">Run research comparison</button> <span id="rserr" class="err m"></span></div><div id="rso" style="margin-top:10px"></div></div>
+<div class="c noprint" id="atc"><h3>Automated attack comparison</h3><p class="m">Runs every attack type (and a clean baseline) against FedAvg and TrustFed by really training the model (3 seeds). It takes about 20 to 60 seconds. Simulation only: it shows how the methods behave on a public dataset, not on your real clients.</p>
+<div><label class="m">Dataset <select id="atds"><option value="digits">Digits</option><option value="breast-cancer">Breast Cancer (healthcare)</option></select></label> <label class="m">Attackers (of 10) <input id="atbad" type="number" min="1" max="4" value="3" style="width:60px"></label> <button class="go" id="atgo">Compare all attacks</button> <span id="aterr" class="err m"></span></div><div id="ato" style="margin-top:8px"></div></div>
+<div class="c noprint" id="rec"><h3>Method recommendation</h3><p class="m">Runs every aggregation method (FedAvg, median, trimmed mean, Krum, TrustFed) on a simulated scenario like yours (real training, 3 seeds, held-out test split) and ranks them by accuracy. It takes a few seconds. It recommends from simulation results only: your real clients may behave differently.</p>
+<label class="m">Dataset <select id="recds"><option value="digits">Digits</option><option value="breast-cancer">Breast Cancer (healthcare)</option></select></label>
+<label class="m">Attack <select id="recat"><option value="none">no attack</option><option value="label_flip">Label flipping</option><option value="sign_flip">Sign flipping (-3x)</option><option value="noise">Random noise</option><option value="boost">Boosted (10x)</option><option value="free_rider">Free rider</option></select></label>
+<label class="m">Attackers (of 10) <input id="recbad" type="number" min="1" max="4" value="3" style="width:60px"></label>
+<label class="m">Data <select id="recnoniid"><option value="">IID</option><option value="3">non-IID (3 classes per client, digits only)</option></select></label>
+<label class="m">Privacy <select id="recdp"><option value="">no privacy noise</option><option value="0">clip only (C=1, no noise)</option><option value="0.03">clip + noise 0.03</option><option value="0.1">clip + noise 0.1</option><option value="0.3">clip + noise 0.3</option><option value="1">clip + noise 1.0</option></select></label> <button class="go" id="recgo">Recommend</button> <span id="recerr" class="err m"></span>
+<div id="reco" style="margin-top:8px"></div></div>
+<div class="c noprint" id="sec" style="display:none"><h3>Security</h3><p class="m" id="sec_err"></p><button id="sec_ref">Refresh</button>
+<h3>Security Overview</h3><div id="sec_cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
+<h3 style="margin-top:12px">Live Security Alerts</h3><div id="sec_al" style="max-height:260px;overflow-y:auto"></div>
+<h3 style="margin-top:12px">User Management</h3><div id="sec_org"></div><div style="overflow-x:auto"><table id="sec_users"></table></div>
+<div style="margin-top:6px"><input id="nu_email" placeholder="new user email" size="22"> <input id="nu_pw" type="password" placeholder="password" size="16"> <select id="nu_role"><option>organization</option><option>client</option><option>viewer</option><option>admin</option></select> <input id="nu_org" placeholder="org id" size="5"> <button id="sec_mkuser">Create user</button>
+ <input id="no_name" placeholder="new organisation" size="18"> <input id="no_ip" placeholder="IP allow list (optional)" size="20"> <button id="sec_mkorg">Create organisation</button></div>
+<h3 style="margin-top:12px">Permission Management</h3><div style="overflow-x:auto"><table id="sec_perm"></table></div>
+<h3 style="margin-top:12px">Device Management</h3><div style="overflow-x:auto"><table id="sec_dev"></table></div>
+<h3 style="margin-top:12px">Access Monitoring (client data views)</h3><div style="overflow-x:auto"><table id="sec_acc"></table></div>
+<h3 style="margin-top:12px">Sessions</h3><div style="overflow-x:auto"><table id="sec_ses"></table></div>
+<h3 style="margin-top:12px">Security Analytics</h3><div id="sec_an" style="display:flex;gap:2px;align-items:flex-end;height:64px"></div><p class="m" id="sec_anm"></p>
+<h3 style="margin-top:12px">Audit Logs</h3><button id="sec_ver">Verify tamper-evidence</button> <button id="sec_csv">Export CSV</button> <button id="sec_pdf">Export PDF</button> <button id="sec_inc">Incident report PDF</button><p class="m" id="sec_vr"></p>
+<h3 style="margin-top:12px">Data Privacy Status</h3><div id="sec_pr"></div></div>
+<div class="c noprint" id="exps"><h3>Experiments</h3><div style="overflow-x:auto;max-height:260px;overflow-y:auto"><table id="ex"></table></div></div>
+<div class="c noprint" id="cmp"><h3>Compare experiments</h3><p class="m">Pick two experiments (A and B): FedAvg against TrustFed of the same live run, or any two runs. All numbers come from the stored rounds.</p>
+<label class="m">A <select id="cma"></select></label> <label class="m">B <select id="cmb"></select></label> <button class="go" id="cmgo">Compare</button> <button id="cmlive">Latest live run: FedAvg vs TrustFed</button> <span id="cmerr" class="err m"></span>
+<div id="cmo" style="margin-top:8px"></div></div>
+<div id="det" style="display:none"><h2 class="onlyprint" id="ptitle"></h2><div class="noprint" style="margin:8px 0"><button id="dlcsv">Download CSV</button> <button class="go" id="dlpdf">Download PDF report</button> <button id="prn">Print this page</button> <span id="dler" class="err m"></span></div><div class="g">
+<div class="c"><h3 id="t1">Accuracy per round</h3><div id="c1"></div></div>
+<div class="c"><h3 id="t2">Trust per client (last round)</h3><div id="c2"></div><p class="m" id="n2"></p></div></div>
+<div class="c"><h3>Round data</h3><div style="overflow-x:auto;max-height:260px;overflow-y:auto"><table id="rt"></table></div></div>
+<div class="c"><h3>Round status</h3><p class="m" id="rsn"></p><div style="overflow-x:auto"><table id="rs"></table></div></div>
+<div class="c"><h3>Client status</h3><p class="m" id="csn"></p><div style="overflow-x:auto"><table id="cs"></table></div></div>
+<div class="c"><h3>Client performance history</h3><p class="m">Everything stored for one client over the rounds: trust, aggregation weight, similarity to the group, update size, accuracy of the global model on the client's own data (when the client reports it), flags and attack history (known only in simulations or when the client declares it).</p>
+<div class="noprint"><label class="m">Client <select id="chc"></select></label></div><p class="m" id="chs"></p>
+<div class="lg"><span><i class="sw" style="background:var(--c1)"></i>trust</span><span><i class="sw" style="background:var(--c2)"></i>accuracy on own data</span><span><i class="sw" style="background:var(--ink)"></i>global accuracy</span><span class="m">shaded = attack rounds</span></div><div id="chg"></div>
+<div style="overflow-x:auto;max-height:240px;overflow-y:auto"><table id="cht"></table></div></div>
+<div class="c"><h3>Privacy</h3><p class="m" id="prv"></p></div>
+<div class="c"><h3>Detection metrics</h3><div style="overflow-x:auto"><table id="dm"></table></div><p class="m" id="dmn"></p></div>
+<div class="c"><h3>Why was a client flagged?</h3><p class="m">Reasons are computed from the real numbers stored for the chosen round (similarity to the group, update size, the trust update, the thresholds). Nothing is guessed.</p><div class="noprint"><label class="m">Round <input id="exr" type="number" min="1" placeholder="latest" style="width:90px"></label> <label class="m">Client <select id="exc"><option value="">all clients</option></select></label></div><div style="overflow-x:auto;margin-top:6px"><table id="ex2"></table></div><p class="m" id="exn"></p></div>
+<div class="c"><h3>Client activity history</h3><div class="noprint"><label class="m">Client <select id="caf"></select></label> <label class="m">Type <select id="cak"><option value="">everything</option><option value="flagged">flagged</option><option value="unflagged">unflagged</option><option value="joined">joined</option><option value="reconnected">reconnected</option><option value="update_sent">updates sent</option></select></label></div><div id="ca" class="m" style="max-height:240px;overflow-y:auto;margin-top:6px"></div></div></div>
+<div class="c noprint"><h3>Audit log (admin only)</h3><div style="overflow-x:auto;max-height:200px;overflow-y:auto"><table id="au"></table></div></div>
+</div><script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';let KEY='';try{KEY=sessionStorage.getItem('tfkey')||''}catch(e){}
+$('#key').value=KEY;
+const api=async p=>{const r=await fetch(p,{headers:{'X-API-Key':KEY}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e};
+const td=(tr,t,h)=>{const c=document.createElement(h?'th':'td');c.textContent=t;tr.appendChild(c);return c};
+function line(host,vals,n,color){host.textContent='';const W=host.clientWidth||460,H=200,m={l:38,r:8,t:8,b:24};const s=el(host,'svg',{viewBox:`0 0 ${W} ${H}`});
+ const x=i=>m.l+(n<2?0:i*(W-m.l-m.r)/(n-1)),y=v=>H-m.b-v*(H-m.t-m.b);
+ [0,.25,.5,.75,1].forEach(t=>{el(s,'line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:'var(--grid)'});el(s,'text',{x:m.l-5,y:y(t)+4,'text-anchor':'end'},Math.round(t*100)+'%')});
+ const st=Math.max(1,Math.ceil(n/10));for(let i=0;i<n;i+=st)el(s,'text',{x:x(i),y:H-6,'text-anchor':'middle'},i+1);
+ let d='';vals.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+x(i)+' '+y(v)});el(s,'path',{d,fill:'none',stroke:color,'stroke-width':2});
+ if(n<=60)vals.forEach((v,i)=>{if(v!=null)el(s,'circle',{cx:x(i),cy:y(v),r:3,fill:color}).appendChild(document.createElementNS(NS,'title')).textContent='Round '+(i+1)+': '+(v*100).toFixed(1)+'%'})}
+function bars(host,vals,flagged,ymax,ref){ymax=ymax||1;host.textContent='';const W=host.clientWidth||460,H=200,m={l:38,r:8,t:8,b:24},bw=(W-m.l-m.r)/vals.length;const s=el(host,'svg',{viewBox:`0 0 ${W} ${H}`});
+ [0,.5,1].forEach(t=>{const y=H-m.b-t*(H-m.t-m.b);el(s,'line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'var(--grid)'});el(s,'text',{x:m.l-5,y:y+4,'text-anchor':'end'},(t*ymax).toFixed(ymax<.6?2:1))});
+ vals.forEach((v,i)=>{const h=Math.max(flagged.includes(i)?4:0,Math.min(1,v/ymax)*(H-m.t-m.b));const r=el(s,'rect',{x:m.l+i*bw+bw*.15,y:H-m.b-h,width:bw*.7,height:h,fill:flagged.includes(i)?'var(--c2)':'var(--c1)',rx:3});
+  r.appendChild(document.createElementNS(NS,'title')).textContent='Client '+i+': trust '+v.toFixed(3)+(flagged.includes(i)?' (flagged)':'');el(s,'text',{x:m.l+i*bw+bw/2,y:H-8,'text-anchor':'middle'},i)});if(ref!=null)el(s,'line',{x1:m.l,x2:W-m.r,y1:H-m.b-ref/ymax*(H-m.t-m.b),y2:H-m.b-ref/ymax*(H-m.t-m.b),stroke:'var(--ink)','stroke-dasharray':'4 3'})}
+async function connect(){$('#st').textContent='';$('#st').className='m';KEY=$('#key').value.trim();try{sessionStorage.setItem('tfkey',KEY)}catch(e){}
+ try{const j=await api('/api/v1/experiments');const t=$('#ex');t.textContent='';let h=document.createElement('tr');['ID','Name','Source','Status','Rounds'].forEach(x=>td(h,x,1));t.appendChild(h);EXPS=j.experiments;fillCompare();
+  j.experiments.forEach(e=>{const tr=document.createElement('tr');tr.className='row';td(tr,e.id);td(tr,e.name);td(tr,e.source);td(tr,e.status);td(tr,e.current_round);tr.onclick=()=>{document.querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');$('#exr').value='';show(e)};t.appendChild(tr)});
+  $('#st').textContent=j.experiments.length+' experiments'}catch(e){$('#st').textContent=e.message;$('#st').className='err'}
+ try{const a=await api('/api/v1/audit');const t=$('#au');t.textContent='';let h=document.createElement('tr');['Time','Actor','Action','Detail'].forEach(x=>td(h,x,1));t.appendChild(h);
+  a.audit.slice(0,50).forEach(r=>{const tr=document.createElement('tr');td(tr,new Date(r.ts*1000).toLocaleString());td(tr,r.actor);td(tr,r.action);td(tr,r.detail?JSON.stringify(r.detail):'');t.appendChild(tr)})}catch(e){$('#au').textContent='(admin key needed)'}}
+let CUR=null,EXPS=[];async function show(e){CUR=e;const j=await api('/api/v1/experiments/'+e.id+'/rounds');const R=j.rounds;$('#det').style.display='';
+ $('#t1').textContent=e.name;const n=R.length;line($('#c1'),R.map(r=>r.accuracy==null?null:r.accuracy),n,'var(--c1)');
+ const last=R[n-1]||{};if(last.trust){bars($('#c2'),last.trust,last.flagged_rel||last.flagged||[]);$('#n2').textContent=(last.flagged_rel?'Orange = flagged by the relative rule (trust below 0.5 x the median trust). ':'Orange = flagged (trust below threshold). ')+'The fixed 0.3 rule over-flags in long runs because honest trust also decays; see the flagged column.'}
+ else{$('#c2').textContent='';$('#n2').textContent=last.trust_honest!=null?'Imported run: last-round trust, honest '+last.trust_honest+(last.trust_bad!=null?', attackers '+last.trust_bad:''):'No trust data.'}
+ R.forEach(r=>{if(r.participants&&r.trust)r.participated=r.participants.length+'/'+r.trust.length});const t=$('#rt');t.textContent='';const keys=['round','accuracy','participated','gamma','flagged','trust_honest','trust_bad','w_bad','fairness_gap'].filter(k=>R.some(r=>r[k]!=null));let h=document.createElement('tr');keys.forEach(k=>td(h,k,1));t.appendChild(h);
+ R.forEach(r=>{const tr=document.createElement('tr');keys.forEach(k=>{const v=r[k];td(tr,v==null?'':Array.isArray(v)?'['+v.join(',')+']':typeof v==='number'?(+v.toFixed(4)):v)});t.appendChild(tr)});$('#ptitle').textContent=e.name+' (experiment '+e.id+'), exported '+new Date().toLocaleString();extras(e)}
+const P=v=>v==null?'n/a':(v*100).toFixed(1)+'%';
+const ago=s=>s<90?Math.round(s)+' s ago':Math.round(s/60)+' min ago';
+async function extras(e){const base='/api/v1/experiments/'+e.id;hist(e);priv(e);
+ try{const s=await api(base+'/clients/status'),t=$('#cs');t.textContent='';let hr=document.createElement('tr');['Client','Device','Status','Last seen','Updates sent','Trust','Weight','Detection'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  s.clients.forEach(c=>{const tr=document.createElement('tr');td(tr,c.client_index);td(tr,c.device||'-');const sc=td(tr,(c.online?'\u25CF ':'\u25CB ')+c.state);sc.style.color=c.online?'var(--good)':(c.state==='never joined'||c.state==='finished')?'var(--sec)':'var(--crit)';
+   td(tr,c.seconds_since_seen==null?'-':ago(c.seconds_since_seen));td(tr,c.updates_sent);td(tr,c.trust==null?'-':c.trust.toFixed(2));td(tr,c.weight==null?'-':(c.weight*100).toFixed(1)+'%');
+   const d=td(tr,c.flagged==null?'-':c.flagged?'SUSPICIOUS':'ok');if(c.flagged)d.style.color='var(--crit)';t.appendChild(tr)});
+  $('#csn').textContent=s.online_count+' of '+s.clients.length+' clients online (a client is online if it called the server in the last '+s.online_window_s+' s). Devices seen: '+(new Set(s.clients.map(c=>c.device).filter(x=>x&&x!=='script (bot)'&&!/^simulated/.test(x))).size)+' real device type(s) plus '+s.clients.filter(c=>c.device==='script (bot)').length+' bot(s).';
+  const f=$('#caf');if(f.dataset.exp!=e.id+':'+s.clients.length){f.dataset.exp=e.id+':'+s.clients.length;f.textContent='';const o=document.createElement('option');o.value='';o.textContent='all clients';f.appendChild(o);s.clients.forEach(c=>{const o2=document.createElement('option');o2.value=c.client_index;o2.textContent='client '+c.client_index;f.appendChild(o2)})}
+ }catch(x){$('#csn').textContent='(status needs an admin or viewer key)'}
+ try{const d=await api(base+'/detection'),t=$('#dm');t.textContent='';
+  if(!d.available){$('#dmn').textContent=d.note}else{let hr=document.createElement('tr');['Rule','Precision','Recall','F1','False positive rate','TP','FP','FN','TN'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+   [['Relative rule (trust below 0.5 x median)',d.relative_rule],['Fixed rule (trust below 0.3)',d.fixed_rule]].forEach(([n,r])=>{const tr=document.createElement('tr');td(tr,n);[r.precision,r.recall,r.f1,r.false_positive_rate].forEach(v=>td(tr,P(v)));[r.tp,r.fp,r.fn,r.tn].forEach(v=>td(tr,v));t.appendChild(tr)});
+   const dl=Object.entries(d.detection_delay_rounds).map(([c,v])=>'client '+c+': '+(v==null?'never flagged':v+' round(s)')).join('; ');
+   $('#dmn').textContent=d.rounds_with_truth+' rounds with known truth. Rounds from first attack to first flag (relative rule): '+(dl||'-')+'. n/a = undefined (division by zero). '+d.note}
+ }catch(x){$('#dmn').textContent=''}
+ try{const r=await api(base+'/round-status'),t=$('#rs');t.textContent='';
+  $('#rsn').textContent=r.status==='open'||r.state==='open'||['waiting for updates','complete'].includes(r.state)||/quorum/.test(r.state)?
+   'Collecting round '+r.collecting_round+': '+r.state+'. Received '+r.received.length+' of '+r.expected+(r.partial_enabled?' (aggregates with at least '+r.min_clients+(r.timeout_s?' after '+r.timeout_s+' s':'')+')':' (waits for all clients)')+
+   (r.missing.length?'. Missing: client '+r.missing.join(', ')+'.':'.')+(r.seconds_until_timeout!=null?' Closing in '+r.seconds_until_timeout+' s.':''):'Experiment is '+r.state+'. Participation of the last rounds is below.';
+  if(r.history.length){let hr=document.createElement('tr');['Round','Clients that took part','Skipped (offline)'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+   r.history.slice(-8).forEach(h=>{const tr=document.createElement('tr');td(tr,h.round);td(tr,h.participants+' of '+h.of);td(tr,h.skipped.length?h.skipped.join(', '):'none');t.appendChild(tr)})}
+ }catch(x){$('#rsn').textContent='(round status needs an admin or viewer key)'}
+ try{const rn=$('#exr').value,cl=$('#exc').value,x=await api(base+'/explain'+(rn||cl!==''?'?':'')+(rn?'round='+rn:'')+(rn&&cl!==''?'&':'')+(cl!==''?'client='+cl:'')),t=$('#ex2');t.textContent='';
+  const sel=$('#exc');if(sel.dataset.exp!=e.id){sel.dataset.exp=e.id;sel.textContent='';const o=document.createElement('option');o.value='';o.textContent='all clients';sel.appendChild(o);x.clients.forEach(c=>{const o2=document.createElement('option');o2.value=c.client;o2.textContent='client '+c.client;sel.appendChild(o2)})}
+  let hr=document.createElement('tr');['Client','Status','Trust','Similarity to group','Update size (x median)','Why'].forEach(h=>td(hr,h,1));t.appendChild(hr);
+  x.clients.forEach(c=>{const tr=document.createElement('tr');td(tr,c.client);const st=td(tr,c.status);if(c.status==='flagged')st.style.color='var(--crit)';td(tr,c.trust.toFixed(2));td(tr,c.cosine==null?'-':c.cosine.toFixed(2));td(tr,c.norm_ratio==null?'-':c.norm_ratio.toFixed(2));
+   const w=document.createElement('td');c.reasons.forEach(r=>{const d=document.createElement('div');d.textContent=r.text;w.appendChild(d)});
+   if(c.detection_history&&c.detection_history.length){const d=document.createElement('div');d.className='m';d.textContent='History: '+c.detection_history.map(h=>(h.kind==='flagged'?'flagged':'cleared')+(h.detail&&h.detail.round?' (round '+h.detail.round+')':'')).join(', ');w.appendChild(d)}
+   tr.appendChild(w);t.appendChild(tr)});
+  if(x.round==null){$('#exn').textContent=x.note;return}
+  $('#exn').textContent='Round '+x.round+'. Median trust '+x.median_trust.toFixed(2)+'. Flag rules: relative = trust below '+x.thresholds.relative+' x median, fixed = trust below '+x.thresholds.fixed+'.'+(x.has_diagnostics?'':' This run was stored without per-round diagnostics, so similarity and update-size reasons are not available.')
+ }catch(x){$('#ex2').textContent='';$('#exn').textContent=x.message}
+ try{const cl=$('#caf').value,a=await api(base+'/activity?limit=60'+(cl!==''?'&client='+cl:'')+($('#cak').value?'&kind='+$('#cak').value:'')),o=$('#ca');o.textContent='';
+  if(!a.activity.length)o.textContent='No activity recorded yet.';
+  a.activity.forEach(r=>{const d=r.detail||{};const txt={joined:'joined (first contact)',reconnected:'back online after '+d.offline_seconds+' s offline',update_sent:'sent update for round '+d.round,
+    flagged:'flagged suspicious in round '+d.round+' (trust '+d.trust+' vs median '+d.median+')',unflagged:'no longer flagged in round '+d.round+' (trust '+d.trust+')'}[r.kind]||r.kind;
+   const l=document.createElement('div');l.textContent=new Date(r.ts*1000).toLocaleTimeString()+'  client '+r.client+'  '+txt;if(r.kind==='flagged')l.style.color='var(--crit)';o.appendChild(l)})}catch(x){}}
+
+function multi(host,series,n,bands){host.textContent='';const W=host.clientWidth||460,H=190,m={l:38,r:8,t:8,b:24};const s=el(host,'svg',{viewBox:`0 0 ${W} ${H}`});
+ const x=i=>m.l+(n<2?0:i*(W-m.l-m.r)/(n-1)),y=v=>H-m.b-Math.max(0,Math.min(1,v))*(H-m.t-m.b);
+ (bands||[]).forEach(i=>el(s,'rect',{x:x(i)-(W-m.l-m.r)/Math.max(1,n-1)/2,y:m.t,width:(W-m.l-m.r)/Math.max(1,n-1),height:H-m.t-m.b,fill:'var(--crit)',opacity:.1}));
+ [0,.5,1].forEach(t=>{el(s,'line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),stroke:'var(--grid)'});el(s,'text',{x:m.l-5,y:y(t)+4,'text-anchor':'end'},t.toFixed(1))});
+ const st=Math.max(1,Math.ceil(n/10));for(let i=0;i<n;i+=st)el(s,'text',{x:x(i),y:H-6,'text-anchor':'middle'},i+1);
+ series.forEach(se=>{let d='';se.v.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+x(i)+' '+y(v)});if(d)el(s,'path',{d,fill:'none',stroke:se.c,'stroke-width':2})})}
+async function hist(e){const sel=$('#chc'),base='/api/v1/experiments/'+e.id;
+ try{if(sel.dataset.exp!=e.id){sel.dataset.exp=e.id;sel.textContent='';for(let i=0;i<e.n_clients;i++){const o=document.createElement('option');o.value=i;o.textContent='client '+i;sel.appendChild(o)}}
+  const h=await api(base+'/clients/'+(sel.value||0)+'/history'),S=h.summary,R=h.rounds,t=$('#cht');t.textContent='';
+  const f=v=>v==null?'-':(+v.toFixed(3));
+  $('#chs').textContent='Took part in '+S.rounds_participated+' of '+S.rounds+' rounds. Flagged in '+S.rounds_flagged+' round(s)'+(S.first_flagged_round?' (first in round '+S.first_flagged_round+')':'')+
+   '. Last trust '+f(S.trust_last)+', lowest '+f(S.trust_min)+'.'+(S.local_accuracy_last!=null?' Accuracy of the global model on its own data: last '+P(S.local_accuracy_last)+', mean '+P(S.local_accuracy_mean)+'.':' No own-data accuracy reported by this client.')+
+   (S.rounds_attacking?' Attack history: attacked in '+S.rounds_attacking+' round(s)'+(S.attack_types.length?' ('+S.attack_types.join(', ')+')':'')+(S.rounds_from_first_attack_to_flag!=null?'; flagged '+S.rounds_from_first_attack_to_flag+' round(s) after the first attack.':'; never flagged after attacking.'):'');
+  const bands=R.map((r,i)=>r.attacking||r.attack?i:-1).filter(i=>i>=0);
+  multi($('#chg'),[{v:R.map(r=>r.global_accuracy),c:'var(--ink)'},{v:R.map(r=>r.local_accuracy),c:'var(--c2)'},{v:R.map(r=>r.trust),c:'var(--c1)'}],R.length,bands);
+  let hr=document.createElement('tr');['Round','Took part','Trust','Weight','Flagged','Similarity','Update size','Acc. on own data','Global acc.','Attack'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  R.slice(-60).forEach(r=>{const tr=document.createElement('tr');td(tr,r.round);td(tr,r.participated?'yes':'no');td(tr,f(r.trust));td(tr,r.weight==null?'-':(r.weight*100).toFixed(1)+'%');const fl=td(tr,r.flagged?'SUSPICIOUS':'ok');if(r.flagged)fl.style.color='var(--crit)';
+   td(tr,f(r.cos));td(tr,f(r.norm));td(tr,P(r.local_accuracy));td(tr,P(r.global_accuracy));td(tr,r.attack||(r.attacking?'yes':'-'));t.appendChild(tr)})
+ }catch(x){$('#chs').textContent='('+x.message+')';$('#chg').textContent='';$('#cht').textContent=''}}
+async function priv(e){try{const p=await api('/api/v1/experiments/'+e.id+'/privacy');$('#prv').textContent=!p.enabled?p.note:(p.epsilon_per_round==null?p.note:'Clipping norm '+p.clip+', Gaussian noise sigma '+p.noise+'. Estimate for one client and one round: epsilon about '+p.epsilon_per_round.toFixed(1)+' at delta '+p.delta+
+  '. Loose total over the '+p.rounds+' rounds so far (basic composition): epsilon about '+p.epsilon_total_basic.toFixed(0)+'. '+p.note)}catch(x){$('#prv').textContent=''}}
+$('#chc').onchange=()=>{if(CUR)hist(CUR)};
+/* ---- method recommendation ---- */
+$('#recgo').onclick=async()=>{$('#recerr').textContent='';const o=$('#reco');o.textContent='Running every method on a simulated scenario (a few seconds)...';
+ try{const b={dataset:$('#recds').value,attack:$('#recat').value,attackers:+$('#recbad').value,classes_per_client:$('#recnoniid').value?+$('#recnoniid').value:null,dp_noise:$('#recdp').value===''?null:+$('#recdp').value};
+  const r=await post('/api/v1/recommend',b);o.textContent='';
+  const p=document.createElement('p');p.innerHTML='<b>Recommended for this scenario: '+r.recommended+'</b> ('+r.confidence+' result). ';p.appendChild(document.createTextNode(r.reason));o.appendChild(p);
+  const t=document.createElement('table');let hr=document.createElement('tr');['Rank','Method','Mean accuracy','Std over seeds'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  r.ranking.forEach((x,i)=>{const tr=document.createElement('tr');td(tr,i+1);td(tr,x.method);td(tr,P(x.mean));td(tr,(x.std*100).toFixed(1)+' pts');t.appendChild(tr)});o.appendChild(t);
+  const c=document.createElement('p');c.className='m';c.textContent='Scenario: '+r.scenario.dataset+', '+(r.scenario.attack?r.scenario.attackers+' of '+r.scenario.clients+' clients attack ('+r.scenario.attack+')':'no attack')+', '+(r.scenario.non_iid?'non-IID':'IID')+', '+r.scenario.rounds+' rounds, '+r.scenario.seeds+' seeds. '+r.caveats.join(' ');o.appendChild(c)
+ }catch(e){o.textContent='';$('#recerr').textContent=e.message}};
+$('#atgo').onclick=async()=>{$('#aterr').textContent='';const o=$('#ato');o.textContent='Training every attack on both methods (this can take up to a minute)...';$('#atgo').disabled=true;
+ try{const r=await post('/api/v1/compare-attacks',{dataset:$('#atds').value,attackers:+$('#atbad').value});o.textContent='';
+  const t=document.createElement('table');const hr=document.createElement('tr');['Attack','FedAvg','TrustFed','TrustFed minus FedAvg','Attackers flagged'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  r.rows.forEach(x=>{const tr=document.createElement('tr');const f=x.results.fedavg,tf=x.results.trustfed;td(tr,x.label+(x.damaging===false?' (barely hurts FedAvg)':''));td(tr,P(f.mean)+' ±'+(f.std*100).toFixed(1));td(tr,P(tf.mean)+' ±'+(tf.std*100).toFixed(1));
+   td(tr,(x.trustfed_minus_fedavg>=0?'+':'')+(x.trustfed_minus_fedavg*100).toFixed(1)+' pts');td(tr,tf.flagged==null?'-':tf.flagged.toFixed(1)+' of '+r.scenario.attackers+(tf.false_flags?' (+'+tf.false_flags.toFixed(1)+' honest wrongly)':''));t.appendChild(tr)});o.appendChild(t);
+  const c=document.createElement('p');c.className='m';c.textContent='Scenario: '+r.scenario.dataset+', '+r.scenario.attackers+' of '+r.scenario.clients+' clients attack, '+r.scenario.rounds+' rounds, '+r.scenario.seeds+' seeds. '+r.caveats.join(' ');o.appendChild(c)
+ }catch(e){o.textContent='';$('#aterr').textContent=e.message}$('#atgo').disabled=false};
+$('#rsgo').onclick=async()=>{$('#rserr').textContent='';const o=$('#rso');o.textContent='Training four setups on both methods (this can take up to a minute)...';$('#rsgo').disabled=true;
+ try{const r=await post('/api/v1/research',{attackers:+$('#rsbad').value,classes_per_client:+$('#rscpc').value});o.textContent='';
+  // grouped bars: accuracy and F1 per setup
+  const W=680,H=250,L=46,B=44,T=14,bw=26,gap=10,grp=(2*bw+gap),sp=(W-L-10)/r.rows.length;const svg=el(o,'svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Accuracy and F1 for FedAvg and TrustFed in four setups'});
+  [0,.25,.5,.75,1].forEach(v=>{const y=T+(H-T-B)*(1-v);el(svg,'line',{x1:L,x2:W-6,y1:y,y2:y,stroke:'var(--grid)'});el(svg,'text',{x:L-6,y:y+4,'text-anchor':'end'},Math.round(v*100)+'%')});
+  r.rows.forEach((x,i)=>{const gx=L+sp*i+(sp-grp)/2;[['fedavg','var(--c2)'],['trustfed','var(--c1)']].forEach(([m,c],j)=>{const v=x.results[m].final,h2=(H-T-B)*v,bx=gx+j*(bw+gap/2);
+    const rect=el(svg,'rect',{x:bx,y:T+(H-T-B)-h2,width:bw,height:h2,rx:3,fill:c});el(rect,'title',{},m+': accuracy '+P(v)+', F1 '+P(x.results[m].f1));
+    el(svg,'text',{x:bx+bw/2,y:T+(H-T-B)-h2-4,'text-anchor':'middle'},(v*100).toFixed(0)+'%')});
+   el(svg,'text',{x:gx+grp/2,y:H-B+16,'text-anchor':'middle'},x.scenario.replace(', ',': ').replace('label_flip','label flip'))});
+  const lg=document.createElement('div');lg.className='lg m';lg.innerHTML='<span><i class="sw" style="background:var(--c2)"></i>FedAvg</span><span><i class="sw" style="background:var(--c1)"></i>TrustFed</span><span>bar = accuracy (mean of last 5 rounds, 3 seeds)</span>';o.appendChild(lg);
+  const t=document.createElement('table');const hr=document.createElement('tr');['Setup','Method','Accuracy','Precision','Recall','F1','Attackers flagged'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  r.rows.forEach(x=>['fedavg','trustfed'].forEach(m=>{const c=x.results[m],tr=document.createElement('tr');td(tr,m==='fedavg'?x.scenario:'');td(tr,m==='fedavg'?'FedAvg':'TrustFed');td(tr,P(c.final)+' ±'+(c.final_std*100).toFixed(1));td(tr,P(c.precision));td(tr,P(c.recall));td(tr,P(c.f1));
+   td(tr,c.attackers_flagged==null?'-':c.attackers_flagged.toFixed(1)+' of '+r.scenario.attackers+(c.honest_flagged?' (+'+c.honest_flagged.toFixed(1)+' honest wrongly)':''));t.appendChild(tr)}));o.appendChild(t);
+  const c=document.createElement('p');c.className='m';c.textContent='Scenario: '+r.scenario.dataset+', '+r.scenario.attackers+' of '+r.scenario.clients+' clients attack in the attack setups, non-IID = '+r.scenario.classes_per_client+' classes per client, '+r.scenario.rounds+' rounds, '+r.scenario.seeds+' seeds. '+r.caveats.join(' ');o.appendChild(c)
+ }catch(e){o.textContent='';$('#rserr').textContent=e.message}$('#rsgo').disabled=false};
+$('#exr').onchange=()=>{if(CUR)extras(CUR)};$('#exc').onchange=()=>{if(CUR)extras(CUR)};$('#caf').onchange=()=>{if(CUR)extras(CUR)};$('#cak').onchange=()=>{if(CUR)extras(CUR)};
+$('#dlcsv').onclick=async()=>{$('#dler').textContent='';if(!CUR)return;try{const r=await fetch('/api/v1/experiments/'+CUR.id+'/export.csv',{headers:{'X-API-Key':KEY}});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
+ const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trustfed_experiment_'+CUR.id+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){$('#dler').textContent=e.message}};
+$('#dlpdf').onclick=async()=>{$('#dler').textContent='';if(!CUR)return;try{const r=await fetch('/api/v1/experiments/'+CUR.id+'/report.pdf',{headers:{'X-API-Key':KEY}});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||r.status);
+ const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trustfed_report_'+CUR.id+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){$('#dler').textContent=e.message}};
+$('#prn').onclick=()=>window.print();
+/* ---- experiment comparison ---- */
+function fillCompare(){for(const id of ['#cma','#cmb']){const s=$(id),keep=s.value;s.textContent='';EXPS.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent='#'+e.id+' '+e.name;s.appendChild(o)});if(keep)s.value=keep}}
+const pts=v=>v==null?'n/a':(v>=0?'+':'')+(v*100).toFixed(1)+' pts';
+async function runCompare(a,b){$('#cmerr').textContent='';const o=$('#cmo');o.textContent='';
+ try{if(a===b)throw new Error('pick two different experiments');const c=await api('/api/v1/compare?ids='+a+','+b),[A,B]=c.experiments,d=c.delta_B_minus_A;
+  const g=document.createElement('div');g.className='g';const h1=document.createElement('div'),h2=document.createElement('div');g.appendChild(h1);g.appendChild(h2);o.appendChild(g);
+  const lg='<div class="lg"><span><i class="sw" style="background:var(--c2)"></i>A: #'+A.id+'</span><span><i class="sw" style="background:var(--c1)"></i>B: #'+B.id+'</span></div>';
+  h1.innerHTML='<h3>Accuracy per round</h3>'+lg+'<div id="cmc1"></div>';
+  const tser=[];if(A.trust_series_mean)tser.push({n:'A',v:A.trust_series_mean,c:'var(--c2)'});if(B.trust_series_mean)tser.push({n:'B',v:B.trust_series_mean,c:'var(--c1)'});
+  h2.innerHTML='<h3>Mean trust per round</h3>'+lg+'<div id="cmc2">'+(tser.length?'':'<span class="m">FedAvg has no trust scores.</span>')+'</div>';
+  const N=Math.max(A.rounds,B.rounds);line2($('#cmc1'),[{n:'A',v:A.accuracy,c:'var(--c2)'},{n:'B',v:B.accuracy,c:'var(--c1)'}],N,[]);if(tser.length)line2($('#cmc2'),tser,N,[],1,v=>v.toFixed(1));
+  const t=document.createElement('table');o.appendChild(t);let hr=document.createElement('tr');['Metric','A: #'+A.id,'B: #'+B.id,'B minus A'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  const dr=(k,x,y,dl)=>{const tr=document.createElement('tr');td(tr,k);td(tr,x);td(tr,y);td(tr,dl==null?'':dl);t.appendChild(tr)},rr=(S,k)=>S.detection.available?S.detection.relative_rule[k]:null;
+  dr('Name',A.name,B.name);dr('Method',A.method,B.method);dr('Clients',A.n_clients,B.n_clients);dr('Rounds',A.rounds,B.rounds);
+  dr('Final accuracy',P(A.final_accuracy),P(B.final_accuracy),pts(d.final_accuracy));dr('Accuracy at round '+c.common_rounds+' (common)',P(c.accuracy_at_common_round[0]),P(c.accuracy_at_common_round[1]),pts(d.accuracy_at_common_round));
+  dr('Best accuracy',P(A.best_accuracy),P(B.best_accuracy));dr('Mean accuracy, last 5 rounds',P(A.last5_accuracy),P(B.last5_accuracy));
+  dr('Attackers\' share of aggregate (attack rounds)',P(A.attacker_weight_share),P(B.attacker_weight_share),pts(d.attacker_weight_share));
+  dr('Trust of attackers / honest (last attack round)',A.trust_malicious_last!=null?A.trust_malicious_last.toFixed(2)+' / '+A.trust_honest_last.toFixed(2):'n/a',B.trust_malicious_last!=null?B.trust_malicious_last.toFixed(2)+' / '+B.trust_honest_last.toFixed(2):'n/a');
+  dr('Clients flagged in last round',A.flagged_now==null?'n/a':A.flagged_now,B.flagged_now==null?'n/a':B.flagged_now);
+  [['Precision','precision'],['Recall','recall'],['F1','f1'],['False positive rate','false_positive_rate']].forEach(([n,k])=>dr(n+' (relative rule)',P(rr(A,k)),P(rr(B,k)),pts(d.relative_rule[k])));
+  const nt=document.createElement('p');nt.className='m';nt.textContent=(c.notes.join(' ')+' Precision, recall, F1 and false positive rate need known attackers (simulation or declared by clients). n/a = not available for that run.').trim();o.appendChild(nt)
+ }catch(e){$('#cmerr').textContent=e.message}}
+$('#cmgo').onclick=()=>runCompare(+$('#cma').value,+$('#cmb').value);
+$('#cmlive').onclick=()=>{const tf=EXPS.filter(e=>e.source==='live-sim'&&/, trustfed$/.test(e.name))[0];if(!tf){$('#cmerr').textContent='No finished live run yet. Run the Live demo first.';return}
+ const fa=EXPS.find(e=>e.source==='live-sim'&&e.name===tf.name.replace(/trustfed$/,'fedavg')&&Math.abs(e.id-tf.id)<=1);if(!fa){$('#cmerr').textContent='The FedAvg run of that live run was not found.';return}
+ $('#cma').value=fa.id;$('#cmb').value=tf.id;runCompare(fa.id,tf.id)};
+setInterval(()=>{if(CUR&&KEY)show(CUR).catch(()=>{})},3000);
+/* ---- live demo ---- */
+const post=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'X-API-Key':KEY,'Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+function line2(host,series,n,bands,ymax,fmt){ymax=ymax||1;fmt=fmt||(v=>Math.round(v*100)+'%');host.textContent='';const W=host.clientWidth||460,H=220,m={l:42,r:8,t:8,b:24};const s=el(host,'svg',{viewBox:`0 0 ${W} ${H}`});
+ const N=Math.max(n,2),x=i=>m.l+i*(W-m.l-m.r)/(N-1),y=v=>H-m.b-Math.min(1,v/ymax)*(H-m.t-m.b);
+ (bands||[]).forEach(b=>{const x0=x(Math.max(0,b[0])),x1=x(Math.min(N-1,b[1]));el(s,'rect',{x:x0,y:m.t,width:Math.max(2,x1-x0),height:H-m.t-m.b,fill:'var(--c2)',opacity:.12})});
+ [0,.25,.5,.75,1].forEach(t=>{el(s,'line',{x1:m.l,x2:W-m.r,y1:y(t*ymax),y2:y(t*ymax),stroke:'var(--grid)'});el(s,'text',{x:m.l-5,y:y(t*ymax)+4,'text-anchor':'end'},fmt(t*ymax))});
+ const st=Math.max(1,Math.ceil(N/10));for(let i=0;i<N;i+=st)el(s,'text',{x:x(i),y:H-6,'text-anchor':'middle'},i+1);
+ series.forEach(se=>{let d='';se.v.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+x(i)+' '+y(v)});el(s,'path',{d,fill:'none',stroke:se.c,'stroke-width':se.w||2,opacity:se.o||1});
+  if(!se.nodot){const i=se.v.length-1;if(i>=0&&se.v[i]!=null)el(s,'circle',{cx:x(i),cy:y(se.v[i]),r:3.5,fill:se.c,stroke:'var(--surf)','stroke-width':2}).appendChild(document.createElementNS(NS,'title')).textContent=se.n+' round '+(i+1)+': '+fmt(se.v[i])}})}
+function heat(host,H2,bad,n){host.textContent='';const rows=H2.length?H2[0].length:0,W=host.clientWidth||460,m={l:26,r:8,t:6,b:20},rh=16,Hh=m.t+m.b+Math.max(1,rows)*rh;const s=el(host,'svg',{viewBox:`0 0 ${W} ${Hh}`});
+ const N=Math.max(H2.length,20),cw=(W-m.l-m.r)/N;
+ for(let c=0;c<rows;c++){el(s,'text',{x:m.l-5,y:m.t+c*rh+rh*.72,'text-anchor':'end'},(c<bad?'A ':'')+c)}
+ H2.forEach((col,i)=>col.forEach((f,c)=>{const r=el(s,'rect',{x:m.l+i*cw,y:m.t+c*rh+1,width:Math.max(1,cw-1),height:rh-2,fill:f?'var(--c2)':'var(--chip)'});r.appendChild(document.createElementNS(NS,'title')).textContent='Client '+c+', round '+(i+1)+(f?': flagged':': not flagged')}));
+ const st=N>40?10:N>20?5:2;for(let i=0;i<N;i+=st)el(s,'text',{x:m.l+i*cw+cw/2,y:Hh-5,'text-anchor':'middle'},i+1)}
+let lastLive='idle';
+function netviz(box,s){const t=s.methods.trustfed,n=s.clients||0;box.textContent='';if(!n||!t.trust||!t.trust.length)return;
+ const W=520,H=330,cx=W/2,cy=H/2-6,rx=200,ry=128,svg=el(box,'svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Clients around the server, sized by aggregation weight'});
+ const act=s.dropout>0&&s.active?new Set(s.active):null,fl=new Set(t.flagged||[]),w=t.weights||[],med=[...t.trust].sort((a,b)=>a-b)[Math.floor((n-1)/2)];
+ for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),on=!act||act.has(i),bad=fl.has(i),att=s.attack&&i<s.bad,wt=(w[i]||0)*n;
+  el(svg,'line',{x1:x,y1:y,x2:cx,y2:cy,stroke:bad?'var(--c2)':'var(--c1)','stroke-width':on?Math.max(1,Math.min(5,wt*3)):1,'stroke-dasharray':on&&!bad?'':'4 4',opacity:on?.7:.35})}
+ el(svg,'circle',{cx,cy,r:24,fill:'var(--chip)',stroke:'var(--base)','stroke-width':2});el(svg,'text',{x:cx,y:cy+4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},'server');
+ for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),on=!act||act.has(i),bad=fl.has(i),r=7+Math.min(10,(w[i]||0)*n*5),col=bad?'var(--c2)':'var(--c1)';
+  const c=el(svg,'circle',{cx:x,cy:y,r,fill:on?col:'var(--surf)',stroke:col,'stroke-width':on?0:2,'stroke-dasharray':on?'':'3 3'});
+  el(c,'title',{},'client '+i+' | trust '+t.trust[i].toFixed(2)+' | weight '+((w[i]||0)*100).toFixed(1)+'% | '+(on?'online':'offline')+(bad?' | flagged':'')+(s.attack&&i<s.bad?' | simulated attacker':''));
+  const ty=y+(y<cy?-r-5:r+13);el(svg,'text',{x,y:ty,'text-anchor':'middle'},(s.attack&&i<s.bad?'A':'')+i+' '+t.trust[i].toFixed(2))}
+ el(svg,'text',{x:6,y:H-6},'label = client number and trust score. A = simulated attacker (known only in this simulation).')}
+async function liveTick(){if(!KEY)return;let s;try{s=await api('/api/v1/live/status')}catch(e){return}
+ const f=s.methods.fedavg,t=s.methods.trustfed,n=Math.min(f.accuracy.length,t.accuracy.length),pct=v=>(v*100).toFixed(1)+'%',run=s.state==='running';
+ $('#lst').textContent=s.state==='idle'?'idle':s.state+' · round '+s.round+'/'+s.max_rounds+(run?(s.attack?' · ATTACK ON':' · no attack'):'');
+ $('#lst').style.borderColor=run&&s.attack?'var(--crit)':'var(--grid)';$('#lerr').textContent=s.error||'';$('#lpriv').textContent=s.privacy&&s.privacy.enabled?(s.privacy.epsilon_per_round==null?s.privacy.note:'Privacy: clip '+s.privacy.clip+', noise '+s.privacy.noise+'. Estimate: epsilon about '+s.privacy.epsilon_per_round.toFixed(1)+' per client per round (delta '+s.privacy.delta+'); loose total over '+s.privacy.rounds+' rounds about '+s.privacy.epsilon_total_basic.toFixed(0)+'. Large epsilon = weak privacy; see docs.'):(s.attack_type&&s.state!=='idle'?'Attack type: '+s.attack_type:'');
+ const susp=t.flagged||[],trusted=s.clients?s.clients-susp.length:0;
+ const card=(k,v,c)=>'<div style="background:var(--chip);border-radius:10px;padding:8px 10px"><div class="m">'+k+'</div><div style="font-size:20px;font-weight:600;color:'+(c||'var(--ink)')+'">'+v+'</div></div>';
+ $('#cards').innerHTML=s.state==='idle'?'<div class="m">No live run yet. Press Start.</div>':
+  card('Active clients',s.clients)+card('Training status',run?'Running':s.state)+card('Current round',s.round+' / '+s.max_rounds)+
+  card('Global accuracy (TrustFed)',n?pct(t.accuracy[n-1]):'-')+card('FedAvg accuracy',n?pct(f.accuracy[n-1]):'-')+
+  (s.dropout>0?card('Online this round',(s.active||[]).length+' / '+s.clients):'')+card('Trusted clients',trusted)+card('Suspicious clients',susp.length,susp.length?'var(--crit)':'')+card('Security alerts',s.alerts.filter(a=>a.kind==='flagged').length);
+ if(!n)return;
+ $('#lbadtxt').textContent='clients 0 to '+Math.max(0,s.bad-1)+' are the simulated attackers; orange bar = flagged';
+ const bands=[];let from=null;s.events.forEach(e=>{const on=/ON/.test(e.text);if(on&&from==null)from=e.round;if(!on&&from!=null){bands.push([from,e.round]);from=null}});if(from!=null)bands.push([from,Math.max(n-1,from+.5)]);
+ const span=Math.max(n,run?Math.min(s.max_rounds,Math.max(n+5,20)):n);
+ line2($('#lc1'),[{n:'FedAvg',v:f.accuracy,c:'var(--c2)'},{n:'TrustFed',v:t.accuracy,c:'var(--c1)'}],span,bands);
+ if(t.trust)bars($('#lc2'),t.trust,susp);netviz($('#lnet'),s);
+ if(t.weights)bars($('#lc3'),t.weights,[],Math.max(.2,Math.max(...t.weights)*1.15),1/s.clients);
+ heat($('#lc4'),t.flag_hist,s.bad,s.clients);
+ const caught=susp.filter(i=>i<s.bad).length,fp=susp.length-caught;
+ $('#ldet').textContent=s.bad?('Now: '+caught+' of '+s.bad+' attackers flagged, '+fp+' honest client(s) flagged by mistake. In the 3-seed MNIST runs this rule was not always this good; see the dashboard findings.'):'No attackers in this run.';
+ try{const dm=await api('/api/v1/experiments/'+t.exp_id+'/detection');const r=dm.available?dm.relative_rule:null,x=dm.available?dm.fixed_rule:null;
+  $('#ldm').textContent=r?('Detection metrics so far (relative rule): precision '+P(r.precision)+', recall '+P(r.recall)+', F1 '+P(r.f1)+', false positive rate '+P(r.false_positive_rate)+'. Fixed 0.3 rule: precision '+P(x.precision)+', recall '+P(x.recall)+', false positive rate '+P(x.false_positive_rate)+'.'):''}catch(e){}
+ const nm=Math.max(...[...t.norm_bad,...t.norm_honest].filter(v=>v!=null),1);
+ line2($('#lc5'),[{n:'attackers',v:t.norm_bad,c:'var(--c2)'},{n:'honest',v:t.norm_honest,c:'var(--c1)'}],span,bands,Math.ceil(nm*1.1*2)/2,v=>v.toFixed(1));
+ const hist=t.trust_hist,tr=[];for(let c=0;c<s.clients;c++)tr.push({n:'client '+c,v:hist.map(r=>r[c]),c:c<s.bad?'var(--c2)':'var(--c1)',w:1.5,o:.75,nodot:true});
+ line2($('#lc6'),tr,span,bands,1,v=>v.toFixed(1));
+ const ct=$('#lct');ct.textContent='';let hr=document.createElement('tr');['Client','Simulated role','Status','Trust','Weight','Update size','Detection'].forEach(x=>td(hr,x,1));ct.appendChild(hr);
+ for(let c=0;c<s.clients;c++){const r=document.createElement('tr'),fl=susp.includes(c);td(r,c);td(r,c<s.bad?(s.attack&&run?'attacker (active)':'attacker (idle)'):'honest');
+  td(r,run?((s.dropout>0&&s.active&&!s.active.includes(c))?'offline this round (skipped)':'training round '+(s.round+1)):s.state==='idle'?'-':'finished after round '+s.round);td(r,t.trust[c].toFixed(2));td(r,(t.weights[c]*100).toFixed(1)+'%');td(r,t.norms[c].toFixed(2));
+  const d=td(r,fl?'SUSPICIOUS':'ok');if(fl)d.style.color='var(--crit)';ct.appendChild(r)}
+ const al=s.alerts.slice().reverse();$('#lal').textContent=al.length?'':'No alerts yet.';al.forEach(a=>{const d=document.createElement('div');d.textContent=a.text;if(a.kind==='flagged')d.style.color='var(--crit)';$('#lal').appendChild(d)});
+ $('#lsum').textContent='Round '+n+': attackers\' share of the aggregate: FedAvg '+pct(f.bad_share[n-1])+', TrustFed '+pct(t.bad_share[n-1])+(s.attack?' (attack is on)':'')+'.';
+ $('#lev').textContent=s.events.length?'Events: '+s.events.map(e=>e.text).join('; '):'';
+ if(lastLive==='running'&&s.state!=='running')connect();lastLive=s.state}
+const dpSel=v=>v===''?undefined:{clip:1.0,noise:+v};
+const lact=(b,fn)=>{$(b).onclick=async()=>{$('#lerr').textContent='';try{await fn();liveTick()}catch(e){$('#lerr').textContent=e.message}}};
+lact('#lstart',()=>post('/api/v1/live/start',{interval:1.0,max_rounds:60,dropout:+$('#ldrop').value,recovery:$('#lrec').checked,dataset:$('#lds').value,attack_type:$('#latk').value,dp:dpSel($('#ldp').value)}));lact('#lon',()=>post('/api/v1/live/attack',{on:true,attack_type:$('#latk').value}));
+lact('#loff',()=>post('/api/v1/live/attack',{on:false}));lact('#lstop',()=>post('/api/v1/live/stop'));
+setInterval(liveTick,1000);
+/* ---- phone experiment ---- */
+$('#pha').value=location.origin;
+$('#phgo').onclick=async()=>{$('#pherr').textContent='';const o=$('#phout');o.textContent='';
+ try{const body={n_clients:+$('#phn').value,mode:$('#phm').value,recovery:$('#phrec').checked,dataset:$('#phds').value,data_mode:$('#phdm').value};if($('#phdp').value!=='')body.dp=dpSel($('#phdp').value);if($('#phmin').value){body.min_clients=+$('#phmin').value;body.timeout_s=+$('#phto').value||20}const r=await post('/api/v1/phone/experiments',body);const base=($('#pha').value||location.origin).replace(/\/+$/,'');
+  const t=document.createElement('table');let hr=document.createElement('tr');['Client','Join link (open on the phone)'].forEach(x=>td(hr,x,1));t.appendChild(hr);
+  r.clients.forEach(c=>{const tr=document.createElement('tr');td(tr,c.client_index);const cell=document.createElement('td');const a=document.createElement('a');a.href=base+'/client#exp='+r.id+'&key='+encodeURIComponent(c.api_key);a.textContent=a.href;a.style.wordBreak='break-all';cell.appendChild(a);tr.appendChild(cell);t.appendChild(tr)});
+  const rest=r.clients.slice(1).map(c=>c.api_key).join(',');
+  const p1=document.createElement('p');p1.className='m';p1.textContent='Experiment '+r.id+' created. These keys are shown once. Use client 0 on your phone. Run the other clients as bots (1 of them malicious, so tick the malicious box on the phone to make it 2 of 6; with 3 of 6 attackers the method breaks, see README) with:';
+  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;word-break:break-all;background:var(--chip);padding:8px;border-radius:8px;font-size:12px';
+  pre.textContent='python scripts/phone_bots.py --url '+base+' --exp '+r.id+' --attack 1 --keys '+rest+($('#phdm').value==='local'?' --csv-dir client_csvs':'');
+  if($('#phdm').value==='local'){const p2=document.createElement('p');p2.className='m';p2.textContent='Local data: create the files with  python scripts/make_client_csvs.py --dataset '+$('#phds').value+' --clients '+$('#phn').value+'  and give client i the file client_i.csv (the phone page asks for it after Connect). The server never receives these rows.';o.appendChild(p2)}
+  o.appendChild(p1);o.appendChild(t);o.appendChild(pre);connect()}catch(e){$('#pherr').textContent=e.message}};
+$('#go').onclick=connect;if(KEY)connect();
+
+(async()=>{try{const r=await fetch('/healthz');const j=await r.json();$('#hsrv').textContent='server: up '+Math.round(j.uptime_s/60)+' min'}catch(e){$('#hsrv').textContent='server: unreachable'}})();
+</script><script src="/static/security.js"></script></body></html>

@@ -1,0 +1,5 @@
+flask>=3.0,<4
+numpy>=1.26
+waitress>=3.0
+scikit-learn>=1.3   # needed by the live demo and the phone client app (digits dataset)
+reportlab>=4.0        # PDF experiment report

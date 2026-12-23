@@ -1,0 +1,25 @@
+# HTTPS deployment on one small server:  docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+# .env needs TRUSTFED_ADMIN_KEY (long random) and DOMAIN (for example trustfed-demo.duckdns.org). See docs/DEPLOY.md.
+services:
+  trustfed:
+    build: ..
+    environment:
+      TRUSTFED_ADMIN_KEY: ${TRUSTFED_ADMIN_KEY:?set TRUSTFED_ADMIN_KEY in .env}
+      TRUSTFED_HTTPS: "1"            # adds the HSTS header
+      TRUSTFED_BEHIND_PROXY: "1"     # trust the Caddy proxy hop
+    volumes: ["trustfed-data:/data"]
+    expose: ["8080"]                 # not published to the internet, only Caddy can reach it
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    depends_on: [trustfed]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+volumes:
+  trustfed-data:
+  caddy-data:

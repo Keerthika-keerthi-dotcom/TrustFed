@@ -1,0 +1,10 @@
+services:
+  trustfed:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      TRUSTFED_ADMIN_KEY: ${TRUSTFED_ADMIN_KEY:?set TRUSTFED_ADMIN_KEY in a .env file}
+    volumes: ["trustfed-data:/data"]
+    restart: unless-stopped
+volumes:
+  trustfed-data:

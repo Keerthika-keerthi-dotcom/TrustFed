@@ -1,0 +1,526 @@
+{
+ "setup": {
+  "clients": 10,
+  "attackers": 3,
+  "rounds": 60,
+  "seeds": 3,
+  "fedprox_mu": 0.1,
+  "trim": 0.3,
+  "note": "accuracy = mean of the last 5 rounds; krum is given the true f=3, trimmed mean trim=0.3; nothing was tuned per scenario"
+ },
+ "results": {
+  "digits|clean_iid|fedavg": {
+   "mean": 0.9468333333333332,
+   "std": 0.004836206042849012,
+   "per_seed": [
+    0.9504999999999999,
+    0.95,
+    0.9399999999999998
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_iid|fedprox": {
+   "mean": 0.9466666666666667,
+   "std": 0.004714045207910373,
+   "per_seed": [
+    0.95,
+    0.95,
+    0.9399999999999998
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_iid|median": {
+   "mean": 0.9445,
+   "std": 0.005212165257037276,
+   "per_seed": [
+    0.95,
+    0.946,
+    0.9375
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_iid|trimmed_mean": {
+   "mean": 0.9456666666666665,
+   "std": 0.006128258770283365,
+   "per_seed": [
+    0.95,
+    0.95,
+    0.937
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_iid|krum": {
+   "mean": 0.9129999999999999,
+   "std": 0.003674234614174861,
+   "per_seed": [
+    0.9175000000000001,
+    0.9084999999999999,
+    0.913
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_iid|trustfed": {
+   "mean": 0.9461666666666666,
+   "std": 0.006141841924229406,
+   "per_seed": [
+    0.95,
+    0.951,
+    0.9375
+   ],
+   "attackers_flagged_end": [
+    0,
+    0,
+    0
+   ]
+  },
+  "breast-cancer|clean_iid|fedavg": {
+   "mean": 0.9766899766899767,
+   "std": 0.00872181209038217,
+   "per_seed": [
+    0.979020979020979,
+    0.965034965034965,
+    0.986013986013986
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|clean_iid|fedprox": {
+   "mean": 0.9766899766899767,
+   "std": 0.00872181209038217,
+   "per_seed": [
+    0.979020979020979,
+    0.965034965034965,
+    0.986013986013986
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|clean_iid|median": {
+   "mean": 0.9790209790209788,
+   "std": 0.005709766300193922,
+   "per_seed": [
+    0.979020979020979,
+    0.972027972027972,
+    0.986013986013986
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|clean_iid|trimmed_mean": {
+   "mean": 0.9790209790209791,
+   "std": 0.011419532600387798,
+   "per_seed": [
+    0.979020979020979,
+    0.965034965034965,
+    0.993006993006993
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|clean_iid|krum": {
+   "mean": 0.9627039627039627,
+   "std": 0.02377165274402224,
+   "per_seed": [
+    0.972027972027972,
+    0.9300699300699302,
+    0.986013986013986
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|clean_iid|trustfed": {
+   "mean": 0.9790209790209791,
+   "std": 0.011419532600387798,
+   "per_seed": [
+    0.979020979020979,
+    0.965034965034965,
+    0.993006993006993
+   ],
+   "attackers_flagged_end": [
+    1,
+    2,
+    3
+   ]
+  },
+  "digits|labelflip_iid|fedavg": {
+   "mean": 0.8068333333333334,
+   "std": 0.015001851737554093,
+   "per_seed": [
+    0.828,
+    0.7975,
+    0.795
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_iid|fedprox": {
+   "mean": 0.8096666666666668,
+   "std": 0.017983016679325156,
+   "per_seed": [
+    0.8344999999999999,
+    0.8020000000000002,
+    0.7925
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_iid|median": {
+   "mean": 0.9511666666666666,
+   "std": 0.006908127258687588,
+   "per_seed": [
+    0.9605,
+    0.9490000000000001,
+    0.944
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_iid|trimmed_mean": {
+   "mean": 0.9476666666666667,
+   "std": 0.0024944382578492865,
+   "per_seed": [
+    0.951,
+    0.9470000000000001,
+    0.945
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_iid|krum": {
+   "mean": 0.9158333333333334,
+   "std": 0.0077280154129130965,
+   "per_seed": [
+    0.9200000000000002,
+    0.905,
+    0.9225
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_iid|trustfed": {
+   "mean": 0.9488333333333333,
+   "std": 0.0034237730973623736,
+   "per_seed": [
+    0.951,
+    0.9515,
+    0.944
+   ],
+   "attackers_flagged_end": [
+    3,
+    3,
+    3
+   ]
+  },
+  "breast-cancer|labelflip_iid|fedavg": {
+   "mean": 0.923076923076923,
+   "std": 0.005709766300193967,
+   "per_seed": [
+    0.9300699300699302,
+    0.9230769230769231,
+    0.916083916083916
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|labelflip_iid|fedprox": {
+   "mean": 0.9324009324009325,
+   "std": 0.0032965351104266836,
+   "per_seed": [
+    0.937062937062937,
+    0.9300699300699302,
+    0.9300699300699302
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|labelflip_iid|median": {
+   "mean": 0.9599067599067599,
+   "std": 0.01806789965042056,
+   "per_seed": [
+    0.979020979020979,
+    0.9356643356643357,
+    0.965034965034965
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|labelflip_iid|trimmed_mean": {
+   "mean": 0.9566433566433566,
+   "std": 0.010893539809368653,
+   "per_seed": [
+    0.972027972027972,
+    0.9496503496503497,
+    0.9482517482517483
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|labelflip_iid|krum": {
+   "mean": 0.9617715617715618,
+   "std": 0.013333659343659796,
+   "per_seed": [
+    0.9762237762237762,
+    0.944055944055944,
+    0.965034965034965
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|labelflip_iid|trustfed": {
+   "mean": 0.9780885780885781,
+   "std": 0.0066912354752481345,
+   "per_seed": [
+    0.9748251748251748,
+    0.972027972027972,
+    0.9874125874125873
+   ],
+   "attackers_flagged_end": [
+    3,
+    3,
+    2
+   ]
+  },
+  "digits|signflip_iid|fedavg": {
+   "mean": 0.08833333333333333,
+   "std": 0.004249182927993985,
+   "per_seed": [
+    0.0925,
+    0.0825,
+    0.09
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|signflip_iid|fedprox": {
+   "mean": 0.08833333333333333,
+   "std": 0.004249182927993985,
+   "per_seed": [
+    0.0925,
+    0.0825,
+    0.09
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|signflip_iid|median": {
+   "mean": 0.9279999999999999,
+   "std": 0.009600347215943083,
+   "per_seed": [
+    0.9414999999999999,
+    0.9225,
+    0.9199999999999999
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|signflip_iid|trimmed_mean": {
+   "mean": 0.9289999999999999,
+   "std": 0.007874007874011714,
+   "per_seed": [
+    0.9399999999999998,
+    0.925,
+    0.922
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|signflip_iid|krum": {
+   "mean": 0.9158333333333334,
+   "std": 0.0077280154129130965,
+   "per_seed": [
+    0.9200000000000002,
+    0.905,
+    0.9225
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|signflip_iid|trustfed": {
+   "mean": 0.9391666666666666,
+   "std": 0.011242281302693306,
+   "per_seed": [
+    0.9549999999999998,
+    0.9324999999999999,
+    0.93
+   ],
+   "attackers_flagged_end": [
+    3,
+    3,
+    3
+   ]
+  },
+  "breast-cancer|signflip_iid|fedavg": {
+   "mean": 0.08391608391608392,
+   "std": 0.015106621674610396,
+   "per_seed": [
+    0.1048951048951049,
+    0.06993006993006994,
+    0.07692307692307693
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|signflip_iid|fedprox": {
+   "mean": 0.07925407925407925,
+   "std": 0.02005204024951661,
+   "per_seed": [
+    0.1048951048951049,
+    0.05594405594405595,
+    0.07692307692307693
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|signflip_iid|median": {
+   "mean": 0.958041958041958,
+   "std": 0.0057097663001938765,
+   "per_seed": [
+    0.951048951048951,
+    0.958041958041958,
+    0.965034965034965
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|signflip_iid|trimmed_mean": {
+   "mean": 0.9603729603729604,
+   "std": 0.00872181209038213,
+   "per_seed": [
+    0.951048951048951,
+    0.958041958041958,
+    0.972027972027972
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|signflip_iid|krum": {
+   "mean": 0.9617715617715618,
+   "std": 0.013333659343659796,
+   "per_seed": [
+    0.9762237762237762,
+    0.944055944055944,
+    0.965034965034965
+   ],
+   "attackers_flagged_end": null
+  },
+  "breast-cancer|signflip_iid|trustfed": {
+   "mean": 0.9557109557109557,
+   "std": 0.011885826372011165,
+   "per_seed": [
+    0.951048951048951,
+    0.944055944055944,
+    0.972027972027972
+   ],
+   "attackers_flagged_end": [
+    3,
+    2,
+    3
+   ]
+  },
+  "digits|clean_noniid|fedavg": {
+   "mean": 0.9433333333333334,
+   "std": 0.011242281302693367,
+   "per_seed": [
+    0.9525,
+    0.95,
+    0.9275
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_noniid|fedprox": {
+   "mean": 0.9416666666666668,
+   "std": 0.01047483757498045,
+   "per_seed": [
+    0.9525,
+    0.945,
+    0.9275
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_noniid|median": {
+   "mean": 0.7883333333333334,
+   "std": 0.011946640624971642,
+   "per_seed": [
+    0.7715,
+    0.7955,
+    0.798
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_noniid|trimmed_mean": {
+   "mean": 0.8103333333333333,
+   "std": 0.016853947773609497,
+   "per_seed": [
+    0.7865,
+    0.8225,
+    0.8220000000000001
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_noniid|krum": {
+   "mean": 0.36633333333333334,
+   "std": 0.014108704956712197,
+   "per_seed": [
+    0.38299999999999995,
+    0.3485,
+    0.3675
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|clean_noniid|trustfed": {
+   "mean": 0.9433333333333334,
+   "std": 0.011242281302693367,
+   "per_seed": [
+    0.9525,
+    0.95,
+    0.9275
+   ],
+   "attackers_flagged_end": [
+    0,
+    0,
+    0
+   ]
+  },
+  "digits|labelflip_noniid|fedavg": {
+   "mean": 0.7223333333333334,
+   "std": 0.003793268892247011,
+   "per_seed": [
+    0.7210000000000001,
+    0.7275,
+    0.7185
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_noniid|fedprox": {
+   "mean": 0.7256666666666667,
+   "std": 0.0037932688922469914,
+   "per_seed": [
+    0.7235,
+    0.731,
+    0.7225
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_noniid|median": {
+   "mean": 0.5199999999999999,
+   "std": 0.060012498698187866,
+   "per_seed": [
+    0.46749999999999997,
+    0.604,
+    0.4885
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_noniid|trimmed_mean": {
+   "mean": 0.49799999999999994,
+   "std": 0.020860648759486476,
+   "per_seed": [
+    0.475,
+    0.5254999999999999,
+    0.49349999999999994
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_noniid|krum": {
+   "mean": 0.3798333333333333,
+   "std": 0.015600925898448763,
+   "per_seed": [
+    0.4,
+    0.362,
+    0.3775
+   ],
+   "attackers_flagged_end": null
+  },
+  "digits|labelflip_noniid|trustfed": {
+   "mean": 0.7223333333333334,
+   "std": 0.003793268892247011,
+   "per_seed": [
+    0.7210000000000001,
+    0.7275,
+    0.7185
+   ],
+   "attackers_flagged_end": [
+    2,
+    0,
+    2
+   ]
+  }
+ },
+ "seconds": 12.8
+}

@@ -1,0 +1,220 @@
+{
+ "setup": {
+  "clients": 10,
+  "attackers": 3,
+  "seeds": 3,
+  "model": "softmax regression on scikit-learn digits",
+  "warmup": 2,
+  "recovery_params": {
+   "rate": 0.1,
+   "after": 3,
+   "penalty": 0.1,
+   "good": 0.7,
+   "bad": 0.25
+  },
+  "note": "recovery_good was chosen after looking at the sweep below, on these same seeds, so treat the recovery numbers as tuned, not as an independent test"
+ },
+ "results": {
+  "attack|dropout=0%|recovery=off": {
+   "seeds": 3,
+   "final_accuracy": 0.9491666666666666,
+   "fedavg_final_accuracy": 0.8224999999999999,
+   "attack_rounds_accuracy_mean": 0.9419918699186992,
+   "fedavg_attack_rounds_accuracy_mean": 0.8736991869918699,
+   "attackers_flagged_at_end": 3.0,
+   "attackers_flagged_last10_mean": 3.0,
+   "relative_precision": 1.0,
+   "relative_recall": 0.9132791327913279,
+   "relative_f1": 0.9546700324558239,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 0.47240117804443954,
+   "fixed_recall": 0.924119241192412,
+   "fixed_f1": 0.6251812120982253,
+   "fixed_false_positive_rate": 0.4425087108013937,
+   "mean_detection_delay": 3.5555555555555554
+  },
+  "attack|dropout=0%|recovery=on": {
+   "seeds": 3,
+   "final_accuracy": 0.9483333333333333,
+   "fedavg_final_accuracy": 0.8224999999999999,
+   "attack_rounds_accuracy_mean": 0.9420325203252031,
+   "fedavg_attack_rounds_accuracy_mean": 0.8736991869918699,
+   "attackers_flagged_at_end": 2.0,
+   "attackers_flagged_last10_mean": 1.6666666666666667,
+   "relative_precision": 1.0,
+   "relative_recall": 0.8021680216802167,
+   "relative_f1": 0.8899623667394535,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 1.0,
+   "fixed_recall": 0.8292682926829268,
+   "fixed_f1": 0.906566444137249,
+   "fixed_false_positive_rate": 0.0,
+   "mean_detection_delay": 2.7777777777777777
+  },
+  "attack|dropout=20%|recovery=off": {
+   "seeds": 3,
+   "final_accuracy": 0.9491666666666667,
+   "fedavg_final_accuracy": 0.8225000000000001,
+   "attack_rounds_accuracy_mean": 0.9422560975609756,
+   "fedavg_attack_rounds_accuracy_mean": 0.8728658536585364,
+   "attackers_flagged_at_end": 1.0,
+   "attackers_flagged_last10_mean": 2.4,
+   "relative_precision": 1.0,
+   "relative_recall": 0.7517107165766098,
+   "relative_f1": 0.8570991005591119,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 0.6685496794871795,
+   "fixed_recall": 0.8835614651170376,
+   "fixed_f1": 0.760771148383256,
+   "fixed_false_positive_rate": 0.18481665294591676,
+   "mean_detection_delay": 6.0
+  },
+  "attack|dropout=20%|recovery=on": {
+   "seeds": 3,
+   "final_accuracy": 0.9491666666666667,
+   "fedavg_final_accuracy": 0.8225000000000001,
+   "attack_rounds_accuracy_mean": 0.9418495934959349,
+   "fedavg_attack_rounds_accuracy_mean": 0.8728658536585364,
+   "attackers_flagged_at_end": 1.3333333333333333,
+   "attackers_flagged_last10_mean": 2.1666666666666665,
+   "relative_precision": 1.0,
+   "relative_recall": 0.7875931825018029,
+   "relative_f1": 0.880924982420333,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 0.9636884854276159,
+   "fixed_recall": 0.8806350724984325,
+   "fixed_f1": 0.9197663552270029,
+   "fixed_false_positive_rate": 0.014128458400904221,
+   "mean_detection_delay": 3.7777777777777777
+  },
+  "reform|dropout=0%|recovery=off": {
+   "seeds": 3,
+   "final_accuracy": 0.9508333333333333,
+   "fedavg_final_accuracy": 0.9474999999999999,
+   "reformed_trust_end": 0.24772312461258308,
+   "honest_trust_end": 0.2632487937369156,
+   "reformed_flagged_at_end": 0.0,
+   "relative_precision": 1.0,
+   "relative_recall": 0.8222222222222223,
+   "relative_f1": 0.902418682235196,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 0.8876863876863877,
+   "fixed_recall": 0.8444444444444444,
+   "fixed_f1": 0.864523450726498,
+   "fixed_false_positive_rate": 0.047619047619047616,
+   "mean_detection_delay": 3.5555555555555554,
+   "rounds_until_reformed_unflagged_per_seed": [
+    2,
+    2,
+    3
+   ]
+  },
+  "reform|dropout=0%|recovery=on": {
+   "seeds": 3,
+   "final_accuracy": 0.9491666666666667,
+   "fedavg_final_accuracy": 0.9474999999999999,
+   "reformed_trust_end": 0.5020075569530059,
+   "honest_trust_end": 0.5089286976849973,
+   "reformed_flagged_at_end": 0.0,
+   "relative_precision": 1.0,
+   "relative_recall": 0.8611111111111112,
+   "relative_f1": 0.9253539253539254,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 1.0,
+   "fixed_recall": 0.85,
+   "fixed_f1": 0.9189189189189189,
+   "fixed_false_positive_rate": 0.0,
+   "mean_detection_delay": 2.7777777777777777,
+   "rounds_until_reformed_unflagged_per_seed": [
+    3,
+    3,
+    4
+   ]
+  },
+  "reform|dropout=20%|recovery=off": {
+   "seeds": 3,
+   "final_accuracy": 0.9516666666666667,
+   "fedavg_final_accuracy": 0.9466666666666667,
+   "reformed_trust_end": 0.3244446752872648,
+   "honest_trust_end": 0.3141835753599296,
+   "reformed_flagged_at_end": 0.0,
+   "relative_precision": 1.0,
+   "relative_recall": 0.6954545454545454,
+   "relative_f1": 0.8168664065403196,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 0.9851851851851853,
+   "fixed_recall": 0.7606060606060606,
+   "fixed_f1": 0.8580952380952381,
+   "fixed_false_positive_rate": 0.005747126436781609,
+   "mean_detection_delay": 6.0,
+   "rounds_until_reformed_unflagged_per_seed": [
+    3,
+    1,
+    6
+   ]
+  },
+  "reform|dropout=20%|recovery=on": {
+   "seeds": 3,
+   "final_accuracy": 0.9499999999999998,
+   "fedavg_final_accuracy": 0.9466666666666667,
+   "reformed_trust_end": 0.4677161921238184,
+   "honest_trust_end": 0.4610883423528807,
+   "reformed_flagged_at_end": 0.0,
+   "relative_precision": 1.0,
+   "relative_recall": 0.8030303030303031,
+   "relative_f1": 0.8902410346854791,
+   "relative_false_positive_rate": 0.0,
+   "fixed_precision": 1.0,
+   "fixed_recall": 0.7757575757575758,
+   "fixed_f1": 0.8735899423060364,
+   "fixed_false_positive_rate": 0.0,
+   "mean_detection_delay": 3.7777777777777777,
+   "rounds_until_reformed_unflagged_per_seed": [
+    5,
+    2,
+    7
+   ]
+  },
+  "clean|dropout=0%|recovery=off": {
+   "seeds": 3,
+   "final_accuracy": 0.9458333333333333,
+   "fedavg_final_accuracy": 0.9474999999999999,
+   "false_alarm_rate_relative": 0.0,
+   "false_alarm_rate_fixed": 0.06896551724137931
+  },
+  "clean|dropout=0%|recovery=on": {
+   "seeds": 3,
+   "final_accuracy": 0.9466666666666667,
+   "fedavg_final_accuracy": 0.9474999999999999,
+   "false_alarm_rate_relative": 0.0,
+   "false_alarm_rate_fixed": 0.0
+  }
+ },
+ "sensitivity": {
+  "recovery_good=0.5": {
+   "relative_recall": 0.7669376693766937,
+   "fixed_precision": 1.0,
+   "fixed_false_positive_rate": 0.0,
+   "clean_false_alarm_rate_fixed": 0.0
+  },
+  "recovery_good=0.7": {
+   "relative_recall": 0.8021680216802167,
+   "fixed_precision": 1.0,
+   "fixed_false_positive_rate": 0.0,
+   "clean_false_alarm_rate_fixed": 0.0
+  },
+  "recovery_good=0.9": {
+   "relative_recall": 0.8401084010840107,
+   "fixed_precision": 0.8923441734417343,
+   "fixed_false_positive_rate": 0.045296167247386755,
+   "clean_false_alarm_rate_fixed": 0.0022988505747126436
+  },
+  "recovery_good=1.0": {
+   "relative_recall": 0.8780487804878049,
+   "fixed_precision": 0.7572194440690184,
+   "fixed_false_positive_rate": 0.12659698025551683,
+   "clean_false_alarm_rate_fixed": 0.03218390804597701
+  }
+ },
+ "seconds": 13.5
+}

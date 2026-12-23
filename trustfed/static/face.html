@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrustFed face factor</title>
+<style>
+:root{--bg:#fff;--fg:#14181f;--sec:#5b6472;--grid:#dde1e7;--chip:#f1f3f6;--crit:#c0392b;--ok:#1b7f4b}
+@media(prefers-color-scheme:dark){:root{--bg:#12151a;--fg:#e8ebf0;--sec:#a0a8b5;--grid:#2c323b;--chip:#1c2128;--crit:#ff7b6b;--ok:#5fd08e}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:16px}.w{max-width:560px;margin:0 auto}
+video{width:100%;border-radius:10px;background:#000;transform:scaleX(-1)}.m{color:var(--sec);font-size:13px}.err{color:var(--crit)}.okc{color:var(--ok)}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--grid);background:var(--chip);color:var(--fg);cursor:pointer}button.go{background:var(--fg);color:var(--bg)}
+input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--grid);background:var(--chip);color:var(--fg);width:100%;box-sizing:border-box}
+</style></head><body><div class="w">
+<h1 id="h">Face factor (experimental)</h1>
+<p class="m">Your browser turns your face into 128 numbers on this device. Only those numbers are sent, never a picture. A photo of you could fool this factor (there is no liveness check), so it is an extra, not a replacement for the password and the email code.</p>
+<video id="v" autoplay playsinline muted></video>
+<div id="enroll" style="display:none;margin-top:10px"><input id="pw" type="password" placeholder="your password (to confirm)" autocomplete="current-password"> <p></p><button class="go" id="goe">Capture 3 times and enrol</button></div>
+<div id="verify" style="display:none;margin-top:10px"><button class="go" id="gov">Look at the camera and verify</button></div>
+<p id="st" class="m">Loading the face model...</p><p><a href="/" id="back">Back to the console</a></p>
+</div>
+<script>
+const $=s=>document.querySelector(s);const MODEL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
+let KEY='',CH='';try{KEY=sessionStorage.getItem('tfkey')||'';CH=sessionStorage.getItem('tfchal')||''}catch(e){}
+const say=(t,c)=>{$('#st').textContent=t;$('#st').className='m '+(c||'')};
+const post=async(p,b,h)=>{const r=await fetch(p,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h||{}),body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ready=false;
+async function start(){
+ try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js';s.onload=ok;s.onerror=()=>no(new Error('could not load the face library (internet needed)'));document.head.appendChild(s)});
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL);await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL);await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL);
+  $('#v').srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});ready=true;
+  if(CH){$('#h').textContent='Face verification';$('#verify').style.display='';say('Ready. Look at the camera.')}
+  else if(KEY){$('#enroll').style.display='';say('Ready. Type your password, then capture.')}
+  else say('Log in on the console first.','err')
+ }catch(e){say(e.message||String(e),'err')}}
+async function capture(){const d=await faceapi.detectSingleFace($('#v'),new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();if(!d)throw new Error('no face found, face the camera in good light');return Array.from(d.descriptor)}
+$('#goe').onclick=async()=>{if(!ready)return;try{const caps=[];for(let i=0;i<3;i++){say('Capture '+(i+1)+' of 3, hold still...');caps.push(await capture());await sleep(900)}
+ const j=await post('/api/v1/auth/mfa/face/enroll',{password:$('#pw').value,embeddings:caps},{'X-API-Key':KEY});say('Face factor enabled. '+j.note,'okc')}catch(e){say(e.message,'err')}};
+$('#gov').onclick=async()=>{if(!ready)return;try{say('Checking...');const j=await post('/api/v1/auth/mfa/verify',{challenge:CH,embedding:await capture()});
+ if(j.token){try{sessionStorage.setItem('tfkey',j.token);sessionStorage.removeItem('tfchal')}catch(e){}location.href='/'}else say('Next step: '+j.method,'err')}catch(e){say(e.message,'err')}};
+start();
+</script></body></html>

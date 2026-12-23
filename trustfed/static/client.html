@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#257de0">
+<link rel="manifest" href="/static/manifest.json"><link rel="icon" href="/static/icon.svg">
+<title>TrustFed client</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sec:#666;--grid:#e7e7e7;--chip:#efefef;--c1:#257de0;--crit:#dc3c3d;--good:#0aac23}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sec:#9c9c9c;--grid:#303030;--chip:#262626;--c1:#338ced;--crit:#eb6263;--good:#3ccc55}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;padding:0 16px}
+.w{max-width:520px;margin:0 auto;padding:18px 0 40px}h1{font-size:21px;margin:0 0 2px}.m{color:var(--sec);font-size:13px}
+.c{background:var(--surf);border:1px solid var(--grid);border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--sec);margin-top:8px}
+input[type=text],input[type=password],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--grid);border-radius:8px;padding:9px 10px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--chip);color:var(--ink);cursor:pointer}button.go{background:var(--c1);color:#fff}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k{background:var(--chip);border-radius:10px;padding:8px 10px}.k b{display:block;font-size:20px}
+.err{color:var(--crit)}.ok{color:var(--good)}.bad{background:var(--crit);color:#fff;border-radius:10px;padding:8px 10px;margin-top:8px}
+#log{font:12px/1.5 ui-monospace,Consolas,monospace;max-height:220px;overflow-y:auto;white-space:pre-wrap;color:var(--sec)}
+</style></head><body><div class="w">
+<h1>TrustFed client</h1><p class="m">This phone acts as one federated-learning client. Training runs on this device; only the model update is sent to the server.</p>
+<div class="c"><label>Experiment ID</label><input id="exp" type="number" inputmode="numeric" min="1">
+<label>Client key</label><input id="key" type="password" autocomplete="off">
+<div class="row"><button class="go" id="conn">Connect</button><button id="start" disabled>Start training</button><button id="stop" disabled>Stop</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="evil"> Act as a malicious client (flip my labels)</label>
+<label style="margin-top:6px">Attack type (only used when the box above is ticked)</label><select id="atype" style="width:100%;font:inherit;color:var(--ink);background:var(--chip);border:1px solid var(--grid);border-radius:8px;padding:9px 10px">
+<option value="label_flip">Label flipping (wrong labels)</option><option value="sign_flip">Sign flipping (-3 x update)</option><option value="noise">Random noise update</option><option value="boost">Boosted update (10 x)</option><option value="free_rider">Free rider (empty update)</option></select>
+<p class="m" id="evilnote" style="margin:4px 0 0">For the demo only: your updates will be changed by the chosen attack so you can watch the server lower your trust.</p>
+<div id="csvbox" style="display:none"><label>My local data: CSV file on this device (feature columns, label in the last column)</label><input type="file" id="csv" accept=".csv,text/csv,text/plain">
+<p class="m" id="csvinfo" style="margin:4px 0 0">The file is read in this browser only. The server never receives the rows, only the model update.</p></div>
+<p class="m" id="dpnote" style="margin:4px 0 0"></p></div>
+<div class="c"><div class="g">
+<div class="k"><span class="m">Connection</span><b id="s_conn">not connected</b></div><div class="k"><span class="m">Training</span><b id="s_train">idle</b></div>
+<div class="k"><span class="m">Client / my samples</span><b id="s_me">-</b></div><div class="k"><span class="m">Server round</span><b id="s_round">-</b></div>
+<div class="k"><span class="m">Global accuracy</span><b id="s_acc">-</b></div><div class="k"><span class="m">My trust score</span><b id="s_trust">-</b></div>
+<div class="k"><span class="m">My aggregation weight</span><b id="s_w">-</b></div><div class="k"><span class="m">Updates this round</span><b id="s_rec">-</b></div></div>
+<div id="flag" class="bad" style="display:none">Server response: your updates are flagged as suspicious.</div>
+<p class="err" id="err"></p></div>
+<div class="c"><div class="m" style="margin-bottom:4px">Activity</div><div id="log"></div></div>
+</div><script>
+const $=s=>document.querySelector(s);let KEY='',EXP=0,X=null,Y=null,NS=0,F=64,KC=10,DS='digits',running=false,submitted=-1,connected=false,DM='server',DP=null,dataReady=false;
+const H=()=>({'X-API-Key':KEY,'Content-Type':'application/json'});
+async function api(method,path,body){const r=await fetch(path,{method,headers:H(),body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j}
+const log=t=>{const d=$('#log');d.textContent+=new Date().toLocaleTimeString()+'  '+t+'\n';d.scrollTop=d.scrollHeight};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function b64f32(a){const u=new Uint8Array(new Float32Array(a).buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function f32b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Float32Array(u.buffer)}
+// local training: softmax regression, 5 full-batch epochs, lr 0.5 (same recipe as the server-side simulations)
+function train(g,flip){const v=Float64Array.from(g),n=NS,D=F,K=KC,B=D*K;for(let ep=0;ep<5;ep++){const gW=new Float64Array(D*K),gb=new Float64Array(K);
+ for(let i=0;i<n;i++){const z=new Float64Array(K);let mx=-1e9;for(let k=0;k<K;k++){let s=v[B+k];for(let d=0;d<D;d++)s+=X[i*D+d]*v[d*K+k];z[k]=s;if(s>mx)mx=s}
+  let sum=0;for(let k=0;k<K;k++){z[k]=Math.exp(z[k]-mx);sum+=z[k]}const y=flip?(Y[i]+1)%K:Y[i];
+  for(let k=0;k<K;k++){const p=z[k]/sum-(k===y?1:0);gb[k]+=p/n;for(let d=0;d<D;d++)gW[d*K+k]+=X[i*D+d]*p/n}}
+ for(let j=0;j<D*K;j++)v[j]-=0.5*gW[j];for(let k=0;k<K;k++)v[B+k]-=0.5*gb[k]}
+ const delta=new Float32Array(v.length);for(let j=0;j<v.length;j++)delta[j]=v[j]-g[j];return delta}
+function gauss(){let u=0,v=0;while(u===0)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function norm(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s)}
+function attackDelta(t,d){const o=new Float32Array(d.length),n=norm(d);
+ if(t==='sign_flip'){for(let i=0;i<d.length;i++)o[i]=-3*d[i]}else if(t==='boost'){for(let i=0;i<d.length;i++)o[i]=10*d[i]}
+ else if(t==='noise'){let z=new Float64Array(d.length),zn=0;for(let i=0;i<d.length;i++){z[i]=gauss();zn+=z[i]*z[i]}zn=Math.sqrt(zn)+1e-12;for(let i=0;i<d.length;i++)o[i]=z[i]*3*n/zn}
+ else if(t==='free_rider'){for(let i=0;i<d.length;i++)o[i]=1e-4*gauss()}else return d;return o}
+function dpApply(d){if(!DP||!(DP.clip>0))return d;const n=norm(d),sc=Math.min(1,DP.clip/(n+1e-12)),o=new Float32Array(d.length),sd=(DP.noise||0)*DP.clip;for(let i=0;i<d.length;i++)o[i]=d[i]*sc+(sd>0?sd*gauss():0);return o}
+function localAcc(g){const n=NS,D=F,K=KC,B=D*K;let ok=0;for(let i=0;i<n;i++){let best=-1e9,bk=0;for(let k=0;k<K;k++){let s=g[B+k];for(let d=0;d<D;d++)s+=X[i*D+d]*g[d*K+k];if(s>best){best=s;bk=k}}if(bk===Y[i])ok++}return n?ok/n:null}
+function loadCsv(txt){const rows=txt.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!=='#');if(!rows.length)throw new Error('the file is empty');
+ let parts=rows.map(r=>r.split(',').map(x=>x.trim()));if(parts[0].some(x=>x===''||isNaN(Number(x))))parts=parts.slice(1);
+ if(parts.length<5)throw new Error('need at least 5 data rows');const xs=new Float64Array(parts.length*F),ys=[];
+ parts.forEach((p,i)=>{if(p.length!==F+1)throw new Error('row '+(i+1)+' has '+p.length+' columns, expected '+(F+1)+' ('+F+' features + label)');
+  for(let d=0;d<F;d++){const v=Number(p[d]);if(!isFinite(v))throw new Error('row '+(i+1)+': not a number');xs[i*F+d]=v}
+  const y=Number(p[F]);if(!Number.isInteger(y)||y<0||y>=KC)throw new Error('row '+(i+1)+': label must be an integer 0..'+(KC-1));ys.push(y)});
+ X=xs;Y=ys;NS=ys.length}
+async function refresh(){try{const m=await api('GET','/api/v1/experiments/'+EXP+'/me');$('#s_round').textContent=m.round;$('#s_acc').textContent=m.accuracy==null?'-':(m.accuracy*100).toFixed(1)+'%';
+ $('#s_trust').textContent=m.trust==null?'-':m.trust.toFixed(2);$('#s_w').textContent=m.weight==null?'-':(m.weight*100).toFixed(1)+'%';$('#s_rec').textContent=m.received_this_round+' / '+m.expected;
+ $('#flag').style.display=m.flagged?'':'none';return m}catch(e){$('#err').textContent=e.message}}
+async function connect(){$('#err').textContent='';KEY=$('#key').value.trim();EXP=parseInt($('#exp').value,10);
+ try{localStorage.setItem('tfc',JSON.stringify({exp:EXP,key:KEY}))}catch(e){}
+ try{await api('GET','/api/v1/experiments/'+EXP);const s=await api('GET','/api/v1/experiments/'+EXP+'/shard');NS=s.n_samples;Y=s.y;
+  F=s.features||64;KC=s.classes||10;DS=s.dataset||'digits';DM=s.data_mode||'server';DP=s.dp||null;
+  if(DP&&DP.clip>0)$('#dpnote').textContent='Privacy: updates are clipped to norm '+DP.clip+(DP.noise>0?' and Gaussian noise (sigma '+DP.noise+') is added on this device before sending.':' (no noise).');
+  if(DM==='local'){$('#csvbox').style.display='';X=null;Y=null;NS=0;dataReady=false}
+  else if(s.x_format==='float32'){X=Float64Array.from(f32b64(s.x))}else{const raw=atob(s.x);X=new Float64Array(raw.length);for(let i=0;i<raw.length;i++)X[i]=raw.charCodeAt(i)/16}
+  connected=true;dataReady=DM!=='local';$('#s_conn').textContent='connected';$('#s_conn').className='ok';$('#s_me').textContent='#'+s.client_index+' / '+(DM==='local'?'choose CSV':NS);$('#start').disabled=!dataReady;
+  log(DM==='local'?'Connected as client '+s.client_index+'. Choose your local CSV file ('+F+' features + label, '+DS+' dataset).':'Connected as client '+s.client_index+' with '+NS+' local samples of the '+DS+' dataset.');await refresh()}
+ catch(e){connected=false;$('#s_conn').textContent='failed';$('#s_conn').className='err';$('#err').textContent=e.message;log('Connect failed: '+e.message)}}
+async function loop(){running=true;$('#start').disabled=true;$('#stop').disabled=false;$('#s_train').textContent='running';
+ while(running){try{
+  const m=await api('GET','/api/v1/experiments/'+EXP+'/model');
+  if(m.status!=='open'){log('Experiment is '+m.status+'. Stopping.');break}
+  if(m.round===submitted){$('#s_train').textContent='waiting for other clients';await refresh();await sleep(1500);continue}
+  $('#s_train').textContent='training round '+(m.round+1);await sleep(30);
+  const evil=$('#evil').checked,at=$('#atype').value,flip=evil&&at==='label_flip',gm=f32b64(m.model),la=localAcc(gm),t0=performance.now();let d=train(gm,flip);if(evil&&!flip)d=attackDelta(at,d);d=dpApply(d);const ms=Math.round(performance.now()-t0);
+  try{const r=await api('POST','/api/v1/experiments/'+EXP+'/updates',Object.assign({round:m.round,n_samples:NS,update:b64f32(d),declared_malicious:evil,local_acc:la},evil?{attack:at}:{}));
+   log('Round '+(m.round+1)+': trained in '+ms+' ms'+(evil?' (attack: '+at+')':'')+(DP&&DP.clip>0?' (privacy noise added)':'')+', update sent, server has '+r.received+'/'+r.expected+(r.aggregated?' -> aggregated':''));submitted=m.round}
+  catch(e){if(e.code===409){submitted=m.round;log('Round '+(m.round+1)+': '+e.message)}else throw e}
+  await refresh()}catch(e){$('#err').textContent=e.message;log('Error: '+e.message);await sleep(2500)}}
+ running=false;$('#s_train').textContent='idle';$('#start').disabled=!connected;$('#stop').disabled=true}
+$('#csv').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{loadCsv(await f.text());dataReady=true;$('#csvinfo').textContent='Loaded '+NS+' rows from '+f.name+' (stays on this device).';$('#s_me').textContent='#'+$('#s_me').textContent.split('/')[0].replace('#','').trim()+' / '+NS;$('#start').disabled=!connected;log('Loaded local CSV '+f.name+' with '+NS+' rows.')}catch(e){dataReady=false;$('#start').disabled=true;$('#csvinfo').textContent='';$('#err').textContent=e.message;log('CSV error: '+e.message)}};
+$('#conn').onclick=connect;$('#start').onclick=loop;$('#stop').onclick=()=>{running=false};
+(function init(){let h={};location.hash.replace(/^#/,'').split('&').forEach(p=>{const[a,b]=p.split('=');if(a&&b)h[a]=decodeURIComponent(b)});
+ let st={};try{st=JSON.parse(localStorage.getItem('tfc')||'{}')}catch(e){}
+ $('#exp').value=h.exp||st.exp||'';$('#key').value=h.key||st.key||'';if(h.exp&&h.key){history.replaceState(null,'',location.pathname);connect()}})();
+</script></body></html>

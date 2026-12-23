@@ -1,0 +1,5 @@
+# Caddy gets and renews a free HTTPS certificate for {$DOMAIN} by itself (the domain must point to this server).
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy trustfed:8080
+}

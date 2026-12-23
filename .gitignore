@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env
+.pytest_cache/
+.venv/
+venv/
+.vscode/
+start_server.ps1
+*.ps1
+client_csvs/
+client_*.csv
+*.pdf
